@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Persistence layer (EF Core DbContext, configurations, migrations, repositories, Unit of Work).
+       Intentionally empty in Phase 1; see ARCHITECTURE.md, section 9. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ClaimsModule.Application\ClaimsModule.Application.csproj" />
+  </ItemGroup>
+</Project>

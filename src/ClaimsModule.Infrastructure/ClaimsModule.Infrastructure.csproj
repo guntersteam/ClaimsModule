@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Infrastructure layer (Azure Blob / local storage, Hangfire jobs, other external integrations).
+       Intentionally empty in Phase 1; see ARCHITECTURE.md, section 9. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ClaimsModule.Application\ClaimsModule.Application.csproj" />
+  </ItemGroup>
+</Project>
