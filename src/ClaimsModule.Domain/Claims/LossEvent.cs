@@ -3,7 +3,6 @@ using ClaimsModule.Domain.Shared;
 
 namespace ClaimsModule.Domain.Claims;
 
-/// <summary>The incident that caused the loss (§9.2). Part of the Claim aggregate (1:1).</summary>
 public sealed class LossEvent : Entity
 {
     private LossEvent()

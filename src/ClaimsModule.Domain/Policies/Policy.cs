@@ -9,13 +9,8 @@ public enum PolicyStatus
     Cancelled,
 }
 
-/// <summary>Effective period of a policy; both bounds are inclusive.</summary>
 public sealed record PolicyPeriod(DateOnly EffectiveDate, DateOnly ExpirationDate);
 
-/// <summary>
-/// Policy from the (simulated) Policy Administration context (§5.5, §9.10). Read-only inside the Claims context;
-/// claims reference it by id plus a <see cref="Claims.PolicyReference"/> snapshot.
-/// </summary>
 public sealed class Policy : AggregateRoot
 {
     private Policy()

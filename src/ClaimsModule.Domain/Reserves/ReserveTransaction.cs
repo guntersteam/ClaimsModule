@@ -3,13 +3,8 @@ using ClaimsModule.Domain.Shared;
 
 namespace ClaimsModule.Domain.Reserves;
 
-/// <summary>Idempotency key of the GL posting: Reserve:{ReserveComponentId}:Change:{ChangeSequence} (BR-R-06, Q-45).</summary>
 public sealed record GlIdempotencyKey(string Value);
 
-/// <summary>
-/// One immutable change to a reserve component (§6.6, §9.6 "ReserveHistory"). The monetary facts — delta, sequence,
-/// submitter — never change; only the approval and GL posting workflow fields move (decision Q-46).
-/// </summary>
 public sealed class ReserveTransaction : Entity
 {
     private ReserveTransaction()
@@ -26,13 +21,10 @@ public sealed class ReserveTransaction : Entity
 
     public ReserveTransactionType TransactionType { get; private set; }
 
-    /// <summary>The positive amount from the request: Add amount or Adjust target; null for Reverse (decision Q-09).</summary>
     public Money? RequestedAmount { get; private set; }
 
-    /// <summary>Signed delta applied to the balance once the transaction is effective.</summary>
     public Money Amount { get; private set; }
 
-    /// <summary>Set when the transaction becomes effective (R-02); null while pending.</summary>
     public Money? PreviousBalance { get; private set; }
 
     public Money? NewBalance { get; private set; }

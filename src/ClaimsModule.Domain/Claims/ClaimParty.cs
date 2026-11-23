@@ -2,7 +2,6 @@ using ClaimsModule.Domain.Common;
 
 namespace ClaimsModule.Domain.Claims;
 
-/// <summary>A person or organisation involved in the claim (§9.3). Soft-removed via <see cref="IsActive"/>.</summary>
 public sealed class ClaimParty : Entity
 {
     private ClaimParty()

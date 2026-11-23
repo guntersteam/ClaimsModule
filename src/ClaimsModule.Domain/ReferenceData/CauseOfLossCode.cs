@@ -13,7 +13,6 @@ public enum PerilCategory
     General,
 }
 
-/// <summary>Reference data identifying the peril that caused a loss (§5.6, §9.9). Global, not tenant-scoped (Q-34).</summary>
 public sealed class CauseOfLossCode : AggregateRoot
 {
     private CauseOfLossCode()

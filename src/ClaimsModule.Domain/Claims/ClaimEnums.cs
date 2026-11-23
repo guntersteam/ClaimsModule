@@ -1,6 +1,5 @@
 namespace ClaimsModule.Domain.Claims;
 
-/// <summary>Claim lifecycle statuses (§4.1).</summary>
 public enum ClaimStatus
 {
     Draft,

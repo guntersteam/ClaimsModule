@@ -1,6 +1,5 @@
 namespace ClaimsModule.Domain.Common;
 
-/// <summary>Base type for objects defined by identity rather than by their attribute values.</summary>
 public abstract class Entity
 {
     protected Entity(Guid id)
@@ -13,7 +12,6 @@ public abstract class Entity
         Id = id;
     }
 
-    /// <summary>Used by EF Core materialisation only.</summary>
     protected Entity()
     {
     }

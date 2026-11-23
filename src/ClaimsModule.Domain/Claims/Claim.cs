@@ -2,10 +2,6 @@ using ClaimsModule.Domain.Common;
 
 namespace ClaimsModule.Domain.Claims;
 
-/// <summary>
-/// Claim aggregate root (§9.1). Owns the loss event, parties, risk objects and validation issues; it is the consistency
-/// boundary for intake and the lifecycle state machine (§4). Reserves, documents and policies are referenced by id only.
-/// </summary>
 public sealed class Claim : AggregateRoot
 {
     private readonly List<ClaimParty> _parties = [];
@@ -30,7 +26,6 @@ public sealed class Claim : AggregateRoot
 
     public Guid? AssignedHandlerId { get; private set; }
 
-    /// <summary>Manager override of the $10M aggregate reserve limit (BR-R-05).</summary>
     public bool ReserveLimitOverride { get; private set; }
 
     public DateTimeOffset? ClosedAt { get; private set; }

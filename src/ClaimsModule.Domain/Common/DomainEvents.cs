@@ -1,6 +1,5 @@
 namespace ClaimsModule.Domain.Common;
 
-/// <summary>Something significant that happened inside the domain. Named in the past tense.</summary>
 public interface IDomainEvent
 {
     Guid EventId { get; }

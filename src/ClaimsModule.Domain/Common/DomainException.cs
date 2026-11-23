@@ -1,9 +1,7 @@
 namespace ClaimsModule.Domain.Common;
 
-/// <summary>A single violated business rule. <paramref name="Field"/> is the key used in the 422 error body.</summary>
 public sealed record DomainError(string Code, string Field, string Message);
 
-/// <summary>Raised when an operation would break a business rule or invariant (mapped to HTTP 422).</summary>
 public class DomainException : Exception
 {
     public DomainException(string code, string field, string message)
@@ -27,7 +25,6 @@ public class DomainException : Exception
     public string Code => Errors[0].Code;
 }
 
-/// <summary>Raised when a child entity addressed through its aggregate does not exist (mapped to HTTP 404).</summary>
 public sealed class DomainEntityNotFoundException(string entityName, object key)
     : Exception($"{entityName} '{key}' was not found.")
 {

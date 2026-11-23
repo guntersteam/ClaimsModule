@@ -4,7 +4,6 @@ using NetArchTest.Rules;
 
 namespace ClaimsModule.ArchitectureTests;
 
-/// <summary>Enforces the Clean Architecture dependency rule described in ARCHITECTURE.md, section 7.</summary>
 public class LayerDependencyTests
 {
     private const string Domain = "ClaimsModule.Domain";

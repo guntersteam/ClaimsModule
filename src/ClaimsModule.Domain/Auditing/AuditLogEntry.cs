@@ -2,7 +2,6 @@ using ClaimsModule.Domain.Common;
 
 namespace ClaimsModule.Domain.Auditing;
 
-/// <summary>Audit event types (§14.1).</summary>
 public static class AuditEventType
 {
     public const string ClaimCreated = "CLAIM_CREATED";
@@ -23,10 +22,6 @@ public static class AuditEventType
     public const string ValidationIssueAdded = "VALIDATION_ISSUE_ADDED";
 }
 
-/// <summary>
-/// Immutable, append-only record of a business action on a claim (§9.8, §14). Never updated or deleted (BR-A-01);
-/// written only through the audit log service (§14.2).
-/// </summary>
 public sealed class AuditLogEntry : Entity
 {
     private AuditLogEntry()

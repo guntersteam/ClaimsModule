@@ -12,10 +12,6 @@ public abstract record ReserveDomainEvent(
     Guid ReserveTransactionId,
     ReserveComponentType Component) : ClaimDomainEvent(ClaimId, OrganisationId, ActorUserId, OccurredAt);
 
-/// <summary>
-/// Raised when a reserve transaction starts counting towards the balance (auto-approved or approved). After commit
-/// this becomes the integration signal for the General Ledger posting job.
-/// </summary>
 public interface IReserveTransactionBecameEffective
 {
     Guid ClaimId { get; }

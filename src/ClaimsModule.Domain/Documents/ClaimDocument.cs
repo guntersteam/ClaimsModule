@@ -21,10 +21,6 @@ public sealed record ClaimDocumentUploaded(
     DocumentType DocumentType,
     long FileSizeBytes) : ClaimDomainEvent(ClaimId, OrganisationId, ActorUserId, OccurredAt);
 
-/// <summary>
-/// Metadata of a document attached to a claim (§9.7); the bytes live in blob storage. Its own small aggregate:
-/// documents share no invariants with the claim beyond belonging to it.
-/// </summary>
 public sealed class ClaimDocument : AggregateRoot
 {
     private ClaimDocument()
@@ -39,7 +35,6 @@ public sealed class ClaimDocument : AggregateRoot
 
     public string DocumentName { get; private set; } = string.Empty;
 
-    /// <summary>Path inside the claim-documents container: {organisationId}/{claimId}/{documentId}/{fileName} (Q-31).</summary>
     public string BlobPath { get; private set; } = string.Empty;
 
     public string ContentType { get; private set; } = string.Empty;

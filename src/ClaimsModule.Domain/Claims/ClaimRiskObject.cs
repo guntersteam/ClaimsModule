@@ -2,7 +2,6 @@ using ClaimsModule.Domain.Common;
 
 namespace ClaimsModule.Domain.Claims;
 
-/// <summary>An asset affected by the loss (§9.4). Part of the Claim aggregate.</summary>
 public sealed class ClaimRiskObject : Entity
 {
     private ClaimRiskObject()
