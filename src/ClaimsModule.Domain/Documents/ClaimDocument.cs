@@ -43,7 +43,7 @@ public sealed class ClaimDocument : AggregateRoot
 
     public DateTimeOffset UploadedAt { get; private set; }
 
-    public Guid? UploadedByUserId { get; private set; }
+    public Guid UploadedByUserId { get; private set; }
 
     public string? Notes { get; private set; }
 }

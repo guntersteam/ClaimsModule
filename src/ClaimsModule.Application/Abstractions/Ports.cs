@@ -28,7 +28,7 @@ public interface ICurrentUser
 
 public interface ICorrelationContext
 {
-    Guid? CorrelationId { get; }
+    Guid CorrelationId { get; }
 }
 
 public interface IClaimNumberGenerator

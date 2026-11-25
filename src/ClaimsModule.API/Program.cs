@@ -1,10 +1,14 @@
+using ClaimsModule.API.ExecutionContext;
 using ClaimsModule.Application;
+using ClaimsModule.Infrastructure;
+using ClaimsModule.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Composition root. Persistence, Infrastructure, authentication and error mapping are registered here
-// once those layers are implemented (ARCHITECTURE.md, section 9).
 builder.Services.AddApplication(builder.Configuration);
+builder.Services.AddPersistence(builder.Configuration);
+builder.Services.AddInfrastructure();
+builder.Services.AddExecutionContext(builder.Configuration);
 builder.Services.AddControllers();
 
 var app = builder.Build();

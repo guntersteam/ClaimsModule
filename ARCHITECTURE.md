@@ -1,12 +1,17 @@
 # Claims Management System — Architecture
 
-> **Phase 1: domain analysis and backend architecture.**
-> The Domain layer holds **skeletons**: aggregates, entities, value objects, enums, domain events and repository
-> interfaces with their state and relationships, but no behaviour. The rules each type will enforce are documented here
-> and in the analysis. The Application layer contains only its architectural building blocks (CQRS contracts, ports,
-> pipeline behaviours, domain-event bridge). Persistence and Infrastructure are empty projects reserved for the next
-> phases. The requirements catalogue, business rules and the full specification issue
-> register (Q-01…Q-46) are in [docs/domain-analysis.md](docs/domain-analysis.md).
+> **Phases 1–2: domain analysis, backend architecture, database and persistence layer.**
+>
+> | Layer | Current state |
+> |---|---|
+> | Domain | **Skeletons**: aggregates, entities, value objects, enums, domain events and repository interfaces with their state and relationships, but no business behaviour. |
+> | Application | Architectural building blocks only: CQRS contracts, ports, pipeline behaviours, domain-event bridge. |
+> | Persistence | Implemented in Phase 2; see [DATABASE_DESIGN.md](DATABASE_DESIGN.md). |
+> | Infrastructure | Background-job execution context only. |
+> | API | Composes all layers, with HTTP-based user and correlation context. |
+>
+> The requirements catalogue, business rules and the full specification issue register (Q-01…Q-46) are in
+> [docs/domain-analysis.md](docs/domain-analysis.md).
 >
 > Sources: **[S]** *Claims Module Candidate Specification* v1.0, **[T]** *Tech assessment* (stack and project layout).
 
@@ -216,10 +221,11 @@ flowchart TD
 |---|---|---|---|
 | `ClaimsModule.Domain` | none, and no packages | Aggregates, entities, value objects, domain events, domain services, repository interfaces. | Skeletons: types, state, relationships, events, repository interfaces, building blocks |
 | `ClaimsModule.Application` | Domain | Use cases (MediatR commands/queries), validators, DTOs, mapping profiles. Ports implemented by outer layers. | Abstractions, behaviours, event bridge, error types |
-| `ClaimsModule.Persistence` | Application | EF Core DbContext + Unit of Work, configurations, migrations, seed data, repositories, query services. | Empty (Phase 2) |
-| `ClaimsModule.Infrastructure` | Application | Azure Blob and local storage, Hangfire jobs and GL scheduler, other external services. | Empty |
-| `ClaimsModule.API` | Application, Infrastructure, Persistence | Controllers, request/response contracts, auth, error mapping, DI composition. | Minimal composition root |
+| `ClaimsModule.Persistence` | Application | EF Core DbContext + Unit of Work, configurations, migrations, seed data, repositories, query services. | DbContext/UoW, configurations, conventions, initial migration, seeds, 5 repositories, audit log service, claim-number generator |
+| `ClaimsModule.Infrastructure` | Application | Azure Blob and local storage, Hangfire jobs and GL scheduler, other external services. | `JobExecutionContext`, job `ICurrentUser`/`ICorrelationContext` |
+| `ClaimsModule.API` | Application, Infrastructure, Persistence | Controllers, request/response contracts, auth, error mapping, DI composition. | Composition root; HTTP `ICurrentUser`/`ICorrelationContext` routed to the job context while a job runs |
 | `tests/ClaimsModule.ArchitectureTests` | API (whole graph) | Enforces the dependency rules in this section. | 23 tests |
+| `tests/ClaimsModule.Persistence.IntegrationTests` | Persistence, Infrastructure | Schema, mappings, constraints, tenancy, concurrency, counter, audit log, on a throwaway SQL Server database. | 62 tests |
 
 **Namespaces** follow `ClaimsModule.<Layer>.<Feature>[.<Sub>]`:
 
@@ -257,31 +263,19 @@ flowchart TD
 | D-05 | The domain assigns ids using SQL-Server-ordered sequential GUIDs. | Events and idempotency keys need ids before saving; the ordering avoids index fragmentation ([S] §15.1). |
 | D-06 | Domain events are dispatched before commit (audit) and integration events after commit (jobs). | Audit never diverges from state, and jobs never see uncommitted data. |
 | D-07 | `AggregateRoot.HasUnsavedChanges` (present) plus a planned `Claim.RecordActivity()` make any aggregate change bump the root's version. | Optimistic concurrency covers child and cross-aggregate changes. SLA "updated" semantics (Q-21). |
-| D-08 | Claim numbers come from a counter row incremented inside the command transaction (Phase 2). | [S] §5.3 forbids gaps, and a SQL `SEQUENCE` does not roll back. |
+| D-08 | Claim numbers come from a counter row (`ClaimNumberSequences`, per organisation and year) incremented inside the command transaction. | [S] §5.3 forbids gaps, and a SQL `SEQUENCE` does not roll back. |
 | D-09 | No strongly typed ids, no Result monad, no generic repository, no specification pattern. | They would add abstraction without matching value at this size. |
 | D-10 | Repositories on the write side only; reads go through query services returning DTOs. | CQRS without leaking EF into Application. |
 | D-11 | Rule violations are `DomainException` with a rule code (422); warnings are returned in successful responses. | Matches [S] §10.4 and keeps handlers linear. |
 | D-12 | Endpoint role gating returns 403; amount authority and self-approval return 422 from the domain. | Access control vs business rule with spec-defined messages. |
-| D-13 | Validation issues are an owned value-object collection of the claim; the storage shape is decided in Phase 2. | Required by CC-02 and `VALIDATION_ISSUE_ADDED`, although missing from [S] §9 (A-01). |
+| D-13 | Validation issues are an owned value-object collection of the claim, stored as a JSON column (`Claims.ValidationIssues`). | Required by CC-02 and `VALIDATION_ISSUE_ADDED`, although missing from [S] §9 (A-01). |
 | D-14 | MediatR 12.5.0 (last Apache-2.0 release). AutoMapper 15.1.4 (patched for GHSA-rvv3/6vhm/gpwp; commercial licence with a free tier, key via `AutoMapper:LicenseKey`). | Meets "MediatR 12+" without a licence key, and avoids vulnerable AutoMapper 14. |
 | D-15 | Critical rules reject the FNOL request (422); only warnings are stored on a Draft (Q-01). | Stakeholder decision; consistent with [S] §8 and §10.4. |
 
 ## 9. Future Implementation Scope
 
-**Phase 2 — Database (Persistence)**
-
-- `ClaimsDbContext` implementing `IUnitOfWork`:
-  - domain-event dispatch before commit and publication after commit;
-  - promotion of changed roots;
-  - audit columns and soft delete;
-  - an append-only guard for the audit log.
-- Fluent configurations following [S] §15:
-  - schema basics: sequential GUID defaults, DECIMAL(19,4), DATETIMEOFFSET, enums as NVARCHAR(50);
-  - concurrency and history: `ROWVERSION` on Claims and ClaimReserveComponents, soft delete, audit columns;
-  - tenancy: a combined soft-delete and tenant query filter.
-- Migrations reproducible from scratch, and `HasData` seeds for policies and cause-of-loss codes ([S] §5.5–5.6).
-- A DB-level guard on `ClaimAuditLog` (no UPDATE or DELETE).
-- Repository implementations for the five repository interfaces, `IClaimNumberGenerator` (D-08), `IAuditLogService`, and the read-side query services.
+**Phase 2 — Database (Persistence): done.** See [DATABASE_DESIGN.md](DATABASE_DESIGN.md). The read-side query
+services move to the phase that adds the use cases.
 
 **Later phases**
 

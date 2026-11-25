@@ -21,8 +21,6 @@ public sealed class ReserveTransaction : Entity
 
     public ReserveTransactionType TransactionType { get; private set; }
 
-    public Money? RequestedAmount { get; private set; }
-
     public Money Amount { get; private set; }
 
     public Money? PreviousBalance { get; private set; }
@@ -52,6 +50,4 @@ public sealed class ReserveTransaction : Entity
     public GlIdempotencyKey IdempotencyKey { get; private set; } = null!;
 
     public Guid SubmittedByUserId { get; private set; }
-
-    public DateTimeOffset SubmittedAt { get; private set; }
 }
