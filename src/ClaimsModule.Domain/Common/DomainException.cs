@@ -25,6 +25,8 @@ public class DomainException : Exception
     public string Code => Errors[0].Code;
 }
 
+public sealed class DomainAuthorizationException(string message) : Exception(message);
+
 public sealed class DomainEntityNotFoundException(string entityName, object key)
     : Exception($"{entityName} '{key}' was not found.")
 {

@@ -1,3 +1,4 @@
+using ClaimsModule.Domain.Claims;
 using ClaimsModule.Domain.Reserves;
 using ClaimsModule.Domain.Shared;
 using ClaimsModule.Persistence.IntegrationTests.Infrastructure;
@@ -16,28 +17,26 @@ public class AggregatePersistenceTests(DatabaseFixture db)
     public async Task Reserve_component_round_trips_with_its_history()
     {
         var claim = await SavedClaimAsync();
-        var component = TestData.ReserveComponent(claim);
-        var effective = TestData.AddTransaction(component, 1, 10_000m, ApprovalStatus.AutoApproved);
-        var pending = TestData.AddTransaction(component, 2, -2_500.5m, ApprovalStatus.PendingApproval);
+        var effective = TestData.Submit(claim, [], ReserveComponentType.Indemnity, 10_000m);
+        var pending = TestData.Submit(claim, [effective.Component], ReserveComponentType.Indemnity, 50_000m);
 
         await using (var context = db.CreateContext(_user))
         {
-            new ReserveComponentRepository(context).Add(component);
+            new ReserveComponentRepository(context).Add(effective.Component);
             await context.SaveChangesAsync();
         }
 
         await using var read = db.CreateContext(_user);
         var repository = new ReserveComponentRepository(read);
         var byClaim = Assert.Single(await repository.ListByClaimAsync(claim.Id));
-        var byTransaction = await repository.GetByTransactionIdAsync(pending.Id);
+        var byTransaction = await repository.GetByTransactionIdAsync(pending.Transaction.Id);
 
-        Assert.Equal(component.Id, byTransaction!.Id);
-        Assert.Equal(2, byClaim.Transactions.Count);
-        var loadedPending = byClaim.Transactions.Single(t => t.Id == pending.Id);
-        Assert.Equal(new Money(-2_500.5m), loadedPending.Amount);
+        Assert.Equal(effective.Component.Id, byTransaction!.Id);
+        Assert.Equal(new Money(10_000m), byClaim.CurrentAmount);
+        var loadedPending = byClaim.Transactions.Single(t => t.Id == pending.Transaction.Id);
+        Assert.Equal((new Money(50_000m), ApprovalStatus.PendingApproval, AuthorityLevel.Supervisor), (loadedPending.Amount, loadedPending.ApprovalStatus, loadedPending.RequiredAuthority));
         Assert.Null(loadedPending.PreviousBalance);
-        Assert.Equal(AuthorityLevel.Supervisor, loadedPending.RequiredAuthority);
-        Assert.Equal(effective.IdempotencyKey, byClaim.Transactions.Single(t => t.Id == effective.Id).IdempotencyKey);
+        Assert.Equal(effective.Transaction.IdempotencyKey, byClaim.Transactions.Single(t => t.Id == effective.Transaction.Id).IdempotencyKey);
     }
 
     [Fact]
@@ -45,8 +44,8 @@ public class AggregatePersistenceTests(DatabaseFixture db)
     {
         var claim = await SavedClaimAsync();
         await using var context = db.CreateContext(_user);
-        context.ReserveComponents.Add(TestData.ReserveComponent(claim));
-        context.ReserveComponents.Add(TestData.ReserveComponent(claim));
+        context.ReserveComponents.Add(ReserveComponent.Open(claim.Id, Organisation, ReserveComponentType.Indemnity));
+        context.ReserveComponents.Add(ReserveComponent.Open(claim.Id, Organisation, ReserveComponentType.Indemnity));
 
         await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
     }
@@ -55,13 +54,12 @@ public class AggregatePersistenceTests(DatabaseFixture db)
     public async Task Idempotency_keys_are_unique()
     {
         var claim = await SavedClaimAsync();
-        var first = TestData.ReserveComponent(claim, ReserveComponentType.Expense);
-        var second = TestData.ReserveComponent(claim, ReserveComponentType.ALAE);
-        var transaction = TestData.AddTransaction(first, 1, 100m, ApprovalStatus.AutoApproved);
-        TestData.Set(TestData.AddTransaction(second, 1, 100m, ApprovalStatus.AutoApproved), nameof(ReserveTransaction.IdempotencyKey), transaction.IdempotencyKey);
+        var first = TestData.Submit(claim, [], ReserveComponentType.Expense, 100m);
+        var second = TestData.Submit(claim, [first.Component], ReserveComponentType.ALAE, 100m);
+        DomainBypass.Set(second.Transaction, nameof(ReserveTransaction.IdempotencyKey), first.Transaction.IdempotencyKey);
 
         await using var context = db.CreateContext(_user);
-        context.ReserveComponents.AddRange(first, second);
+        context.ReserveComponents.AddRange(first.Component, second.Component);
 
         await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
     }
@@ -94,8 +92,10 @@ public class AggregatePersistenceTests(DatabaseFixture db)
     public async Task Document_size_must_be_positive()
     {
         var claim = await SavedClaimAsync();
+        var document = TestData.Document(claim);
+        DomainBypass.Set(document, nameof(Domain.Documents.ClaimDocument.FileSizeBytes), 0L);
         await using var context = db.CreateContext(_user);
-        context.ClaimDocuments.Add(TestData.Document(claim, sizeBytes: 0));
+        context.ClaimDocuments.Add(document);
 
         await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
     }
@@ -115,9 +115,9 @@ public class AggregatePersistenceTests(DatabaseFixture db)
         Assert.Equal("Fire", cause!.Name);
     }
 
-    private async Task<Domain.Claims.Claim> SavedClaimAsync()
+    private async Task<Claim> SavedClaimAsync()
     {
-        var claim = TestData.Claim(Organisation);
+        var claim = TestData.Claim(Organisation, policy: TestData.SeededPolicy);
         await using var context = db.CreateContext(_user);
         new ClaimRepository(context).Add(claim);
         await context.SaveChangesAsync();

@@ -20,6 +20,12 @@ public static class AuditEventType
     public const string ClaimReopened = "CLAIM_REOPENED";
     public const string SlaBreachDetected = "SLA_BREACH_DETECTED";
     public const string ValidationIssueAdded = "VALIDATION_ISSUE_ADDED";
+    public const string ValidationIssueAcknowledged = "VALIDATION_ISSUE_ACKNOWLEDGED";
+    public const string HandlerAssigned = "HANDLER_ASSIGNED";
+    public const string PolicyLinked = "POLICY_LINKED";
+    public const string NotesUpdated = "NOTES_UPDATED";
+    public const string ReserveLimitOverrideGranted = "RESERVE_LIMIT_OVERRIDE_GRANTED";
+    public const string GlPostingRetried = "GL_POSTING_RETRIED";
 }
 
 public sealed class AuditLogEntry : Entity

@@ -482,3 +482,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Local document storage (Storage:Provider = LocalFileSystem)
+uploads/

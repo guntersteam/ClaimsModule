@@ -1,6 +1,9 @@
 using ClaimsModule.Application.Abstractions;
 using ClaimsModule.Application.Behaviors;
+using ClaimsModule.Application.Claims;
 using ClaimsModule.Application.DomainEvents;
+using ClaimsModule.Domain.Claims.Services;
+using ClaimsModule.Domain.Reserves.Services;
 using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,6 +32,9 @@ public static class DependencyInjection
         services.AddAutoMapper(cfg => cfg.LicenseKey = configuration["AutoMapper:LicenseKey"], assembly);
 
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
+        services.AddScoped<ClaimWorkspace>();
+        services.AddSingleton<ClaimValidator>();
+        services.AddSingleton<ReservingService>();
         services.AddSingleton(TimeProvider.System);
 
         return services;

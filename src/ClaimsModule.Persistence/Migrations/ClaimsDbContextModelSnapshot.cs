@@ -25,7 +25,6 @@ namespace ClaimsModule.Persistence.Migrations
             modelBuilder.Entity("ClaimsModule.Domain.Auditing.AuditLogEntry", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("ClaimAuditLogId")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
@@ -83,13 +82,16 @@ namespace ClaimsModule.Persistence.Migrations
             modelBuilder.Entity("ClaimsModule.Domain.Claims.Claim", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("ClaimId")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
 
                     b.Property<Guid?>("AssignedHandlerId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AssignedHandlerName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<DateTimeOffset?>("ClosedAt")
                         .HasPrecision(7)
@@ -172,7 +174,6 @@ namespace ClaimsModule.Persistence.Migrations
             modelBuilder.Entity("ClaimsModule.Domain.Claims.ClaimParty", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("ClaimPartyId")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
@@ -230,7 +231,6 @@ namespace ClaimsModule.Persistence.Migrations
             modelBuilder.Entity("ClaimsModule.Domain.Claims.ClaimRiskObject", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("ClaimRiskObjectId")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
@@ -300,7 +300,6 @@ namespace ClaimsModule.Persistence.Migrations
             modelBuilder.Entity("ClaimsModule.Domain.Claims.LossEvent", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("LossEventId")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
@@ -380,7 +379,6 @@ namespace ClaimsModule.Persistence.Migrations
             modelBuilder.Entity("ClaimsModule.Domain.Documents.ClaimDocument", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("ClaimDocumentId")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
@@ -463,7 +461,6 @@ namespace ClaimsModule.Persistence.Migrations
             modelBuilder.Entity("ClaimsModule.Domain.Policies.Policy", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("PolicyId")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
@@ -584,7 +581,6 @@ namespace ClaimsModule.Persistence.Migrations
             modelBuilder.Entity("ClaimsModule.Domain.ReferenceData.CauseOfLossCode", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("CauseOfLossCodeId")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
@@ -753,7 +749,6 @@ namespace ClaimsModule.Persistence.Migrations
             modelBuilder.Entity("ClaimsModule.Domain.Reserves.ReserveComponent", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("ReserveComponentId")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
@@ -823,7 +818,6 @@ namespace ClaimsModule.Persistence.Migrations
             modelBuilder.Entity("ClaimsModule.Domain.Reserves.ReserveTransaction", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("ReserveHistoryId")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
@@ -947,6 +941,42 @@ namespace ClaimsModule.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ClaimsModule.Persistence.Idempotency.IdempotencyRecord", b =>
+                {
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ContentType")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(7)
+                        .HasColumnType("datetimeoffset(7)");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nchar(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("ResponseBody")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("StatusCode")
+                        .HasColumnType("int");
+
+                    b.HasKey("OrganisationId", "Key");
+
+                    b.HasIndex("OrganisationId", "CreatedAt");
+
+                    b.ToTable("IdempotencyRecords", (string)null);
+                });
+
             modelBuilder.Entity("ClaimsModule.Persistence.Sequences.ClaimNumberSequence", b =>
                 {
                     b.Property<Guid>("OrganisationId")
@@ -1031,9 +1061,22 @@ namespace ClaimsModule.Persistence.Migrations
                                 .ValueGeneratedOnAdd()
                                 .HasColumnType("int");
 
+                            b1.Property<DateTimeOffset?>("AcknowledgedAt")
+                                .HasPrecision(7)
+                                .HasColumnType("datetimeoffset(7)");
+
+                            b1.Property<Guid?>("AcknowledgedByUserId")
+                                .HasColumnType("uniqueidentifier");
+
                             b1.Property<string>("Field")
                                 .IsRequired()
                                 .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("InputFingerprint")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<Guid>("IssueId")
+                                .HasColumnType("uniqueidentifier");
 
                             b1.Property<string>("Message")
                                 .IsRequired()
@@ -1158,7 +1201,7 @@ namespace ClaimsModule.Persistence.Migrations
                     b.HasOne("ClaimsModule.Domain.Claims.Claim", null)
                         .WithOne("LossEvent")
                         .HasForeignKey("ClaimsModule.Domain.Claims.LossEvent", "ClaimId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 

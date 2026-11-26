@@ -10,13 +10,14 @@
 
 - **Engine:** SQL Server 2022 / Azure SQL. Development uses SQL Server LocalDB and CI uses a SQL Server 2022 container.
 - **Access:** EF Core 9 (code-first, Fluent API only) through `ClaimsDbContext`, which is also the Unit of Work.
-- **Tables:** 11 application tables plus `__EFMigrationsHistory`. One schema (`dbo`). Hangfire will create its own
-  schema in a later phase.
+- **Tables:** 12 application tables plus `__EFMigrationsHistory`, in schema `dbo` (`IdempotencyRecords` added in
+  Phase 3). Hangfire creates and owns its tables in schema `HangFire` in the same database; they are not part of the
+  EF migrations (P3-6).
 - **Conventions applied to every table** ([S] §15):
 
 | Convention | Implementation |
 |---|---|
-| Primary keys | `uniqueidentifier`, `DEFAULT NEWSEQUENTIALID()`. The domain assigns SQL-Server-ordered sequential GUIDs before insert. |
+| Primary keys | `uniqueidentifier`, `DEFAULT NEWSEQUENTIALID()`. The domain assigns SQL-Server-ordered sequential GUIDs before insert; EF maps the key as `ValueGeneratedNever` (Phase 3 fix), so a new child added to a loaded aggregate is inserted, not updated. The DB default only serves ad-hoc inserts. |
 | Money | `decimal(19,4)` (`Money` value object) |
 | Timestamps | `datetimeoffset(7)`, UTC |
 | Enumerations | Name stored in `nvarchar(50)` (`DocumentType` 100). No CHECK constraints (Q7). |
@@ -31,7 +32,7 @@ The diagram's `BaseTable` is this shared column set, applied as an EF convention
 
 | Table | Aggregate / role | Responsibility |
 |---|---|---|
-| `Claims` | **Claim** (root) | Claim header, status, policy snapshot (`PolicyId`, `PolicyNumber`, `ClientName`), handler, closure, `ReserveLimitOverride`, validation issues (JSON column), `RowVer`. |
+| `Claims` | **Claim** (root) | Claim header, status, policy snapshot (`PolicyId`, `PolicyNumber`, `ClientName`), handler (`AssignedHandlerId` + denormalised `AssignedHandlerName`, P3-7), closure, `ReserveLimitOverride`, validation issues (JSON column, including issue id, acknowledgement and input fingerprint), `RowVer`. |
 | `LossEvents` | Claim (child, 1:1) | Loss date, description, location, cause-of-loss code, estimated amount, report date, police report number. |
 | `ClaimParties` | Claim (child) | Parties by role; `PartyName` and `ContactDetails` value objects; `IsActive` = removed from the claim (business) vs `IsDeleted` = record soft delete. |
 | `ClaimRiskObjects` | Claim (child) | Damaged assets; at most one primary per claim. |
@@ -42,6 +43,7 @@ The diagram's `BaseTable` is this shared column set, applied as an EF convention
 | `Policies` | **Policy** (Policy Administration, simulated) | Seeded policies: period, status, coverage types (JSON array). |
 | `CauseOfLossCodes` | **CauseOfLossCode** (Reference Data) | Seeded peril codes. Global, not tenant-scoped. |
 | `ClaimNumberSequences` | Persistence only | Gap-free claim-number counter per `(OrganisationId, Year)` (Q3). |
+| `IdempotencyRecords` | Persistence only (P3-3) | Stored responses for `Idempotency-Key` writes: PK `(OrganisationId, Key)`, `RequestHash nchar(64)` (SHA-256 of method + route + body), status code, content type, body, `CreatedAt`. Index `(OrganisationId, CreatedAt)` for the purge job. No audit, soft-delete or tenant query filter columns beyond `OrganisationId`; rows are purged after 24 h. |
 
 ## 3. Relationships
 
@@ -62,7 +64,7 @@ erDiagram
 | FK | Cardinality | On delete | Why |
 |---|---|---|---|
 | `Claims.PolicyId → Policies` | 0..1 : N | NO ACTION | Cross-context reference. Unknown-policy intake is allowed. |
-| `LossEvents.ClaimId → Claims` | 1 : 1 (unique index) | CASCADE | Inside the Claim aggregate. |
+| `LossEvents.ClaimId → Claims` | 1 : 1 (unique index) | NO ACTION | Inside the Claim aggregate. Was CASCADE in `InitialSchema`; the entity configuration was changed to NO ACTION before Phase 3 and the `BackendApplication` migration applies it. Rows are soft-deleted, so there is no behavioural difference. |
 | `LossEvents.CauseOfLossCode → CauseOfLossCodes.Code` | N : 1 | NO ACTION | Referenced by code, as in [S] §9.2 (decision Q6). The FK targets the unique alternate key `AK_CauseOfLossCodes_Code`. |
 | `ClaimParties.ClaimId`, `ClaimRiskObjects.ClaimId → Claims` | 1 : N | CASCADE | Inside the Claim aggregate. |
 | `ReserveHistory.ReserveComponentId → ClaimReserveComponents` | 1 : N | CASCADE | Inside the ReserveComponent aggregate. |
@@ -167,6 +169,7 @@ Rows are only ever soft-deleted, so the cascades exist for completeness rather t
 | Migration | Purpose |
 |---|---|
 | `20261124165137_InitialSchema` | All 11 tables, keys, FKs, indexes and check constraints; the audit-log trigger; seed data ([S] §5.5–5.6: 5 policies for the seeded organisation, 10 cause-of-loss codes). |
+| `20261126184321_BackendApplication` | Phase 3, approved schema changes: `Claims.AssignedHandlerName nvarchar(255) NULL` (P3-7); table `IdempotencyRecords` (P3-3); `FK_LossEvents_Claims_ClaimId` CASCADE → NO ACTION (catches up with the configuration). |
 
 ```bash
 dotnet tool restore
@@ -205,12 +208,12 @@ dotnet ef database update --project src/ClaimsModule.Persistence --startup-proje
 
 ## 10. Known Limitations
 
-- **Temporary test builders.** Persistence tests build aggregates by reflection, because the domain is still a
-  skeleton. Replace the builders with domain factory methods once those exist (Q12).
-- **No read-side query services yet.** They come with the Phase 3 use cases (lists, search, audit paging).
-- **Domain events in tests.** The dispatch pipeline is verified, but no domain behaviour raises events yet.
+- **Test builders.** Since Phase 3 the persistence tests build aggregates through the domain factories (Q12). A
+  small `DomainBypass` helper remains only for tests that must put invalid data in front of a DB constraint.
+- **Read-side query services** were added in Phase 3 (`ClaimQueries`, `ReferenceDataQueries`, `OrganisationQueries`);
+  see [BACKEND_IMPLEMENTATION.md](BACKEND_IMPLEMENTATION.md).
 - **CI not yet run.** The workflow (`.github/workflows/ci.yml`, SQL Server 2022 service container) hasn't run,
-  because the repository hasn't been pushed. All tests ran locally on LocalDB (SQL Server 2019 engine).
+  because the repository hasn't been pushed. All tests ran locally on SQL Server LocalDB.
 - **Cross-context FK.** `Claims.PolicyId` has a foreign key across contexts (simulated policy system). It would be
   removed when integrating a real external policy service.
 - **CI password.** The CI container's SA password is a throwaway value committed in the workflow. It protects

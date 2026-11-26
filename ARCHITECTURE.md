@@ -1,14 +1,14 @@
 # Claims Management System — Architecture
 
-> **Phases 1–2: domain analysis, backend architecture, database and persistence layer.**
+> **Phases 1–3: domain analysis, backend architecture, database and persistence layer, backend application.**
 >
 > | Layer | Current state |
 > |---|---|
-> | Domain | **Skeletons**: aggregates, entities, value objects, enums, domain events and repository interfaces with their state and relationships, but no business behaviour. |
-> | Application | Architectural building blocks only: CQRS contracts, ports, pipeline behaviours, domain-event bridge. |
-> | Persistence | Implemented in Phase 2; see [DATABASE_DESIGN.md](DATABASE_DESIGN.md). |
-> | Infrastructure | Background-job execution context only. |
-> | API | Composes all layers, with HTTP-based user and correlation context. |
+> | Domain | Implemented (Phase 3): aggregate behaviour, state machine, rule catalogues, `ClaimValidator`, `ReservingService`. |
+> | Application | Implemented (Phase 3): commands, queries, validators, DTOs, audit-trail and GL-trigger event handlers. See [BACKEND_IMPLEMENTATION.md](BACKEND_IMPLEMENTATION.md). |
+> | Persistence | Implemented in Phase 2 ([DATABASE_DESIGN.md](DATABASE_DESIGN.md)); query services and the idempotency store added in Phase 3. |
+> | Infrastructure | Hangfire jobs and scheduler, Azure Blob and local storage, simulated GL (Phase 3). |
+> | API | Controllers, JWT + mock login, role policies, error mapping, correlation ids, `Idempotency-Key`, Hangfire dashboard (Phase 3). |
 >
 > The requirements catalogue, business rules and the full specification issue register (Q-01…Q-46) are in
 > [docs/domain-analysis.md](docs/domain-analysis.md).
@@ -217,15 +217,17 @@ flowchart TD
     APP["ClaimsModule.Application<br/>commands, queries, ports, behaviours"] --> DOM["ClaimsModule.Domain<br/>model, events, domain services, repository interfaces"]
 ```
 
-| Project | References | Responsibility | Phase 1 content |
+| Project | References | Responsibility | Current content |
 |---|---|---|---|
-| `ClaimsModule.Domain` | none, and no packages | Aggregates, entities, value objects, domain events, domain services, repository interfaces. | Skeletons: types, state, relationships, events, repository interfaces, building blocks |
-| `ClaimsModule.Application` | Domain | Use cases (MediatR commands/queries), validators, DTOs, mapping profiles. Ports implemented by outer layers. | Abstractions, behaviours, event bridge, error types |
-| `ClaimsModule.Persistence` | Application | EF Core DbContext + Unit of Work, configurations, migrations, seed data, repositories, query services. | DbContext/UoW, configurations, conventions, initial migration, seeds, 5 repositories, audit log service, claim-number generator |
-| `ClaimsModule.Infrastructure` | Application | Azure Blob and local storage, Hangfire jobs and GL scheduler, other external services. | `JobExecutionContext`, job `ICurrentUser`/`ICorrelationContext` |
-| `ClaimsModule.API` | Application, Infrastructure, Persistence | Controllers, request/response contracts, auth, error mapping, DI composition. | Composition root; HTTP `ICurrentUser`/`ICorrelationContext` routed to the job context while a job runs |
+| `ClaimsModule.Domain` | none, and no packages | Aggregates, entities, value objects, domain events, domain services, repository interfaces. | Full behaviour (Phase 3) |
+| `ClaimsModule.Application` | Domain | Use cases (MediatR commands/queries), validators, DTOs, mapping profiles. Ports implemented by outer layers. | 19 commands, 9 queries, event handlers, behaviours |
+| `ClaimsModule.Persistence` | Application | EF Core DbContext + Unit of Work, configurations, migrations, seed data, repositories, query services. | DbContext/UoW, 2 migrations, 5 repositories, query services, audit log, claim-number generator, idempotency store |
+| `ClaimsModule.Infrastructure` | Application | Azure Blob and local storage, Hangfire jobs and GL scheduler, other external services. | 5 job classes, scheduler, storage providers, simulated GL, job context |
+| `ClaimsModule.API` | Application, Infrastructure, Persistence | Controllers, request/response contracts, auth, error mapping, DI composition. | 8 controllers, JWT/mock login, idempotency filter, dashboard |
+| `tests/ClaimsModule.Domain.UnitTests` | Domain | Domain behaviour. | 67 tests |
 | `tests/ClaimsModule.ArchitectureTests` | API (whole graph) | Enforces the dependency rules in this section. | 23 tests |
-| `tests/ClaimsModule.Persistence.IntegrationTests` | Persistence, Infrastructure | Schema, mappings, constraints, tenancy, concurrency, counter, audit log, on a throwaway SQL Server database. | 62 tests |
+| `tests/ClaimsModule.Persistence.IntegrationTests` | Persistence, Infrastructure | Schema, mappings, constraints, tenancy, concurrency, counter, audit log, on a throwaway SQL Server database. | 66 tests |
+| `tests/ClaimsModule.Api.IntegrationTests` | API | Handlers, API and Hangfire jobs end to end on the real host and a throwaway SQL Server database. | 54 tests |
 
 **Namespaces** follow `ClaimsModule.<Layer>.<Feature>[.<Sub>]`:
 
@@ -243,7 +245,25 @@ flowchart TD
 - `DomainEvents`: the MediatR bridge (`DomainEventDispatcher`), which keeps the Domain free of MediatR.
 - `Common/Exceptions`: `RequestValidationException` (422), `NotFoundException` (404), `ForbiddenAccessException` (403), `ConcurrencyConflictException` (409). Domain rule violations are `DomainException` (422).
 
-**Request flow (target)**
+**Explicit exceptions and stand-ins (Phase 3)**
+
+- **The only unfiltered read (P3-1).** `IOrganisationQueries.ListOrganisationIdsAsync` (Persistence
+  `OrganisationQueries`) uses `IgnoreQueryFilters()` and returns **organisation ids only**: the distinct ids that
+  have claims or idempotency records. The recurring `TenantFanOutJob` uses it to enqueue one tenant-scoped job per
+  organisation. No other code path may bypass the tenant filter; every per-organisation job reads and writes through
+  the normal filters.
+- **GL recovery sweep instead of an outbox (P3-2).** The GL job is enqueued after commit (D-06), so a crash in
+  between can lose the enqueue. Instead of a transactional outbox (a new table plus a dispatcher), a recurring
+  per-organisation sweep re-enqueues effective postings still `Pending` 5+ minutes after approval. This is safe
+  because the posting job is idempotent: it checks the posting status and idempotency key before any write, and the
+  component's row version rejects a concurrent duplicate. The sweep never touches `Failed` postings; those are
+  retried by a user.
+- **Mock user store (P3-7, Q-33).** `Auth:MockUsers` in configuration (`ConfigurationUserDirectory`) is the user
+  directory for mock login, handler assignment (`IUserDirectory`) and `GET /api/users/handlers`. It stands in for a
+  real identity provider and user directory. The handler's display name is denormalised into
+  `Claims.AssignedHandlerName` at assignment, so reads never need the directory.
+
+**Request flow**
 
 1. HTTP request → correlation-id middleware → JWT auth / role policy → controller (maps the request to a command).
 2. MediatR pipeline: logging → validation → transaction.
@@ -274,10 +294,14 @@ flowchart TD
 
 ## 9. Future Implementation Scope
 
-**Phase 2 — Database (Persistence): done.** See [DATABASE_DESIGN.md](DATABASE_DESIGN.md). The read-side query
-services move to the phase that adds the use cases.
+**Phase 2 — Database (Persistence): done.** See [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
 
-**Later phases**
+**Phase 3 — Backend application: done.** Everything listed below under "domain behaviour", "application use cases",
+"infrastructure", "API" and "spec gaps" is implemented, except adding risk objects after intake (deferred, P3-4). See
+[BACKEND_IMPLEMENTATION.md](BACKEND_IMPLEMENTATION.md).
+
+**Remaining:** the Angular frontend, Azure deployment. The scope originally planned for Phase 3 is kept below for
+reference.
 
 - **Domain behaviour:**
   - aggregate operations: `Claim.Fnol`, `Open`, `StartInvestigation`, `RevertToOpen`, `MoveToPendingPayment`, `Close`, `Withdraw`, `Reopen`, `AddParty`, `RemoveParty`, `AddRiskObject`, `LinkPolicy`, `GrantReserveLimitOverride`, `RecordActivity`, `RecordValidationResult`; `ReserveComponent` delta calculation, submit, approve, reject, retract, mark posted / posting failed; `ClaimDocument.Upload`;
@@ -347,6 +371,6 @@ The remaining low-impact items (Q-22…Q-46) and their evidence are in [docs/dom
 
 **Risks**
 
-- **GL posting can be lost (dual write).** If the process stops between commit and enqueue, a posting stays `Pending`. Mitigation: an idempotent re-enqueue sweep or an outbox in a later phase.
+- **GL posting can be lost (dual write).** If the process stops between commit and enqueue, a posting stays `Pending`. Mitigated in Phase 3 by the recovery sweep (§7), with a 5–20 minute delay.
 - **Claim rows are hot spots.** `RecordActivity` serialises all reserve and document work per claim on the claim row; contention is acceptable at the expected volume.
 - **Unsupported runtime.** .NET 9 is out of support. Moving to .NET 10 LTS is a target-framework bump.

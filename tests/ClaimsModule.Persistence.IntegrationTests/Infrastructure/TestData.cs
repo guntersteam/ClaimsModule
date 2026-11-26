@@ -1,17 +1,17 @@
 using System.Reflection;
 using ClaimsModule.Domain.Claims;
-using ClaimsModule.Domain.Common;
 using ClaimsModule.Domain.Documents;
 using ClaimsModule.Domain.Reserves;
+using ClaimsModule.Domain.Reserves.Services;
 using ClaimsModule.Domain.Shared;
 
 namespace ClaimsModule.Persistence.IntegrationTests.Infrastructure;
 
-// TEMPORARY (decision Q12): the domain is still a skeleton without factory methods, so test aggregates are assembled
-// by setting private state through reflection. Replace these builders with the domain factory methods once they exist.
+// Test aggregates are built through the domain factories and behaviour (decision DB-Q12 follow-up).
 internal static class TestData
 {
     public static readonly DateTimeOffset Now = new(2026, 6, 15, 12, 0, 0, TimeSpan.Zero);
+    public static readonly Actor Handler = new(Guid.Parse("a1f5c1d2-0000-4000-8000-000000000001"), UserRole.Handler, "Hannah Handler");
 
     private static int _claimSequence;
 
@@ -20,149 +20,55 @@ internal static class TestData
 
     public static Claim Claim(Guid organisationId, string? claimNumber = null, string causeOfLossCode = "COL-FIRE", PolicyReference? policy = null)
     {
-        var claim = New<Domain.Claims.Claim>();
-        Set(claim, nameof(Domain.Claims.Claim.OrganisationId), organisationId);
-        Set(claim, nameof(Domain.Claims.Claim.Number), new ClaimNumber(claimNumber ?? NextClaimNumber()));
-        Set(claim, nameof(Domain.Claims.Claim.Status), ClaimStatus.Draft);
-        Set(claim, nameof(Domain.Claims.Claim.Policy), policy);
-        Set(claim, nameof(Domain.Claims.Claim.ReportedDate), Now);
+        var number = claimNumber is null ? ClaimNumber.Create(2026, Interlocked.Increment(ref _claimSequence)) : new ClaimNumber(claimNumber);
+        var claim = Domain.Claims.Claim.Fnol(
+            organisationId,
+            number,
+            policy,
+            new LossDetails(Now.AddDays(-2), "Fire in the warehouse destroyed stored goods.", "Main street 1", causeOfLossCode, new Money(25_000.1234m), "PR-1"),
+            [new NewClaimParty(PartyRole.Claimant, PartyName.Person("Jane", "Doe"), ContactDetails.Create("jane@example.com", null), null)],
+            [new NewRiskObject(AssetType.Equipment, "Forklift", null, null, IsPrimary: true)],
+            notes: null,
+            Handler,
+            Now);
 
-        var loss = New<LossEvent>();
-        Set(loss, nameof(LossEvent.ClaimId), claim.Id);
-        Set(loss, nameof(LossEvent.OrganisationId), organisationId);
-        Set(loss, nameof(LossEvent.LossDate), Now.AddDays(-2));
-        Set(loss, nameof(LossEvent.LossDescription), "Fire in the warehouse destroyed stored goods.");
-        Set(loss, nameof(LossEvent.LossLocation), "Main street 1");
-        Set(loss, nameof(LossEvent.CauseOfLossCode), causeOfLossCode);
-        Set(loss, nameof(LossEvent.EstimatedLossAmount), new Money(25_000.1234m));
-        Set(loss, nameof(LossEvent.ReportDate), Now);
-        Set(loss, nameof(LossEvent.PoliceReportNumber), "PR-1");
-        Set(claim, nameof(Domain.Claims.Claim.LossEvent), loss);
-
-        AddParty(claim, PartyRole.Claimant, new PartyName(PartyType.Person, "Jane", "Doe", null), new ContactDetails("jane@example.com", null));
-        AddRiskObject(claim, isPrimary: true);
-        AddTo(claim, "_validationIssues", new ValidationIssue("BR-C-06", ValidationSeverity.Warning, "PolicyId", "No policy linked."));
+        claim.RecordValidationResult(policy is null ? [ClaimRules.NoPolicyLinked] : [], Handler.UserId, Now);
         return claim;
     }
 
-    public static ClaimParty AddParty(Claim claim, PartyRole role, PartyName name, ContactDetails contact)
-    {
-        var party = New<ClaimParty>();
-        Set(party, nameof(ClaimParty.ClaimId), claim.Id);
-        Set(party, nameof(ClaimParty.OrganisationId), claim.OrganisationId);
-        Set(party, nameof(ClaimParty.Role), role);
-        Set(party, nameof(ClaimParty.Name), name);
-        Set(party, nameof(ClaimParty.Contact), contact);
-        Set(party, nameof(ClaimParty.IsActive), true);
-        AddTo(claim, "_parties", party);
-        return party;
-    }
+    public static ReserveSubmission Submit(Claim claim, IReadOnlyCollection<ReserveComponent> components, ReserveComponentType type, decimal amount, Actor? submitter = null) =>
+        new ReservingService().Submit(claim, components, type, ReserveTransactionType.Add, amount, "Reserve change", submitter ?? Handler, Now);
 
-    public static ClaimRiskObject AddRiskObject(Claim claim, bool isPrimary)
-    {
-        var riskObject = New<ClaimRiskObject>();
-        Set(riskObject, nameof(ClaimRiskObject.ClaimId), claim.Id);
-        Set(riskObject, nameof(ClaimRiskObject.OrganisationId), claim.OrganisationId);
-        Set(riskObject, nameof(ClaimRiskObject.AssetType), AssetType.Equipment);
-        Set(riskObject, nameof(ClaimRiskObject.AssetDescription), "Forklift");
-        Set(riskObject, nameof(ClaimRiskObject.IsPrimary), isPrimary);
-        AddTo(claim, "_riskObjects", riskObject);
-        return riskObject;
-    }
+    public static ClaimDocument Document(Claim claim) =>
+        ClaimDocument.Upload(claim, DocumentType.PoliceReport, "report.pdf", "application/pdf", 1024, null, Handler, Now);
+}
 
-    public static ReserveComponent ReserveComponent(Claim claim, ReserveComponentType type = ReserveComponentType.Indemnity)
+// Creates states the domain forbids, only to prove that the database constraints reject them as a second line of defence.
+internal static class DomainBypass
+{
+    public static void AddSecondPrimaryRiskObject(Claim claim)
     {
-        var component = New<ReserveComponent>();
-        Set(component, nameof(Domain.Reserves.ReserveComponent.ClaimId), claim.Id);
-        Set(component, nameof(Domain.Reserves.ReserveComponent.OrganisationId), claim.OrganisationId);
-        Set(component, nameof(Domain.Reserves.ReserveComponent.Component), type);
-        Set(component, nameof(Domain.Reserves.ReserveComponent.CurrentAmount), new Money(0m));
-        Set(component, nameof(Domain.Reserves.ReserveComponent.Status), ReserveComponentStatus.Active);
-        return component;
-    }
-
-    public static ReserveTransaction AddTransaction(ReserveComponent component, int sequence, decimal delta, ApprovalStatus status)
-    {
-        var transaction = New<ReserveTransaction>();
-        Set(transaction, nameof(ReserveTransaction.ReserveComponentId), component.Id);
-        Set(transaction, nameof(ReserveTransaction.ClaimId), component.ClaimId);
-        Set(transaction, nameof(ReserveTransaction.OrganisationId), component.OrganisationId);
-        Set(transaction, nameof(ReserveTransaction.ChangeSequence), sequence);
-        Set(transaction, nameof(ReserveTransaction.TransactionType), ReserveTransactionType.Add);
-        Set(transaction, nameof(ReserveTransaction.Amount), new Money(delta));
-        Set(transaction, nameof(ReserveTransaction.RequiredAuthority), AuthorityLevel.Supervisor);
-        Set(transaction, nameof(ReserveTransaction.ApprovalStatus), status);
-        Set(transaction, nameof(ReserveTransaction.ChangeReason), "Initial reserve");
-        Set(transaction, nameof(ReserveTransaction.PostingStatus), PostingStatus.Pending);
-        Set(transaction, nameof(ReserveTransaction.IdempotencyKey), new GlIdempotencyKey($"Reserve:{component.Id}:Change:{sequence}"));
-        Set(transaction, nameof(ReserveTransaction.SubmittedByUserId), Guid.NewGuid());
-        AddTo(component, "_transactions", transaction);
-        return transaction;
-    }
-
-    public static ClaimDocument Document(Claim claim, long sizeBytes = 1024)
-    {
-        var document = New<ClaimDocument>();
-        Set(document, nameof(ClaimDocument.ClaimId), claim.Id);
-        Set(document, nameof(ClaimDocument.OrganisationId), claim.OrganisationId);
-        Set(document, nameof(ClaimDocument.DocumentType), DocumentType.PoliceReport);
-        Set(document, nameof(ClaimDocument.DocumentName), "report.pdf");
-        Set(document, nameof(ClaimDocument.BlobPath), $"{claim.OrganisationId}/{claim.Id}/{document.Id}/report.pdf");
-        Set(document, nameof(ClaimDocument.ContentType), "application/pdf");
-        Set(document, nameof(ClaimDocument.FileSizeBytes), sizeBytes);
-        Set(document, nameof(ClaimDocument.UploadedAt), Now);
-        Set(document, nameof(ClaimDocument.UploadedByUserId), Guid.NewGuid());
-        return document;
+        var riskObject = (ClaimRiskObject)Activator.CreateInstance(
+            typeof(ClaimRiskObject),
+            BindingFlags.Instance | BindingFlags.NonPublic,
+            binder: null,
+            [claim.Id, claim.OrganisationId, new NewRiskObject(AssetType.Vehicle, "Truck", null, null, IsPrimary: true)],
+            culture: null)!;
+        ((List<ClaimRiskObject>)typeof(Claim).GetField("_riskObjects", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(claim)!).Add(riskObject);
     }
 
     public static void Set(object target, string propertyName, object? value)
     {
-        var property = FindProperty(target.GetType(), propertyName);
-        if (property.SetMethod is not null)
+        for (var type = target.GetType(); type is not null; type = type.BaseType)
         {
-            property.SetValue(target, value);
-            return;
-        }
-
-        var field = property.DeclaringType!.GetField($"<{propertyName}>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
-            ?? throw new InvalidOperationException($"No setter or backing field for {target.GetType().Name}.{propertyName}.");
-        field.SetValue(target, value);
-    }
-
-    public static void RaiseEvent(AggregateRoot aggregate, IDomainEvent domainEvent) =>
-        typeof(AggregateRoot)
-            .GetMethod("Raise", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .Invoke(aggregate, [domainEvent]);
-
-    private static string NextClaimNumber() =>
-        ClaimNumber.Create(2026, Interlocked.Increment(ref _claimSequence) + (Environment.ProcessId % 1000 * 1000)).Value;
-
-    private static T New<T>()
-        where T : Entity
-    {
-        var instance = (T)Activator.CreateInstance(typeof(T), nonPublic: true)!;
-        typeof(Entity).GetProperty(nameof(Entity.Id))!.SetValue(instance, SequentialGuid.NewGuid());
-        return instance;
-    }
-
-    private static void AddTo<TItem>(object target, string fieldName, TItem item)
-    {
-        var field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic)
-            ?? throw new InvalidOperationException($"No field {fieldName} on {target.GetType().Name}.");
-        ((List<TItem>)field.GetValue(target)!).Add(item);
-    }
-
-    private static PropertyInfo FindProperty(Type type, string name)
-    {
-        for (var current = type; current is not null; current = current.BaseType)
-        {
-            var property = current.GetProperty(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
-            if (property is not null)
+            var property = type.GetProperty(propertyName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+            if (property?.SetMethod is not null)
             {
-                return property;
+                property.SetValue(target, value);
+                return;
             }
         }
 
-        throw new InvalidOperationException($"Property {type.Name}.{name} not found.");
+        throw new InvalidOperationException($"No settable property {target.GetType().Name}.{propertyName}.");
     }
 }

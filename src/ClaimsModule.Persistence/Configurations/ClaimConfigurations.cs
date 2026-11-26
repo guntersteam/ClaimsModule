@@ -23,6 +23,7 @@ internal sealed class ClaimConfiguration : IEntityTypeConfiguration<Claim>
         builder.Property(c => c.Status).IsRequired();
         builder.HasIndex(c => new { c.OrganisationId, c.Status });
         builder.HasIndex(c => c.AssignedHandlerId);
+        builder.Property(c => c.AssignedHandlerName).HasMaxLength(Claim.MaxHandlerNameLength);
         builder.Property(c => c.ReserveLimitOverride).HasDefaultValue(false);
 
         // PolicyReference snapshot: PolicyId (FK) plus the denormalised display fields of spec §9.1.
@@ -48,7 +49,12 @@ internal sealed class ClaimConfiguration : IEntityTypeConfiguration<Claim>
         builder.Navigation(c => c.RiskObjects).HasField("_riskObjects").UsePropertyAccessMode(PropertyAccessMode.Field);
 
         // Decision Q4: validation issues are value objects of the claim, stored as a JSON column.
-        builder.OwnsMany(c => c.ValidationIssues, issues => issues.ToJson("ValidationIssues"));
+        builder.OwnsMany(c => c.ValidationIssues, issues =>
+        {
+            issues.ToJson("ValidationIssues");
+            issues.Ignore(i => i.IsCritical);
+            issues.Ignore(i => i.IsAcknowledged);
+        });
         builder.Navigation(c => c.ValidationIssues).HasField("_validationIssues").UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

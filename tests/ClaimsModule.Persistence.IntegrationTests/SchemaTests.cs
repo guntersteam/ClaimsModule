@@ -12,7 +12,10 @@ public class SchemaTests(DatabaseFixture db)
         await using var context = db.CreateContext(TestUser.For(DatabaseFixture.SeededOrganisationId));
 
         Assert.Empty(await context.Database.GetPendingMigrationsAsync());
-        Assert.Contains("InitialSchema", (await context.Database.GetAppliedMigrationsAsync()).Single(), StringComparison.Ordinal);
+        var applied = (await context.Database.GetAppliedMigrationsAsync()).ToList();
+        Assert.Equal(2, applied.Count);
+        Assert.EndsWith("_InitialSchema", applied[0], StringComparison.Ordinal);
+        Assert.EndsWith("_BackendApplication", applied[1], StringComparison.Ordinal);
     }
 
     [Theory]
@@ -27,6 +30,7 @@ public class SchemaTests(DatabaseFixture db)
     [InlineData("ClaimAuditLogs")]
     [InlineData("CauseOfLossCodes")]
     [InlineData("ClaimNumberSequences")]
+    [InlineData("IdempotencyRecords")]
     public async Task Table_exists(string table) =>
         Assert.Equal(1, await db.ScalarAsync<int>($"SELECT COUNT(*) FROM sys.tables WHERE name = '{table}'"));
 
@@ -61,6 +65,8 @@ public class SchemaTests(DatabaseFixture db)
     [InlineData("ClaimParties", "Email", true)]
     [InlineData("ClaimRiskObjects", "AssetReference", true)]
     [InlineData("Claims", "DeletedAt", true)]
+    [InlineData("Claims", "AssignedHandlerName", true)]
+    [InlineData("IdempotencyRecords", "RequestHash", false)]
     public async Task Column_nullability_matches_the_confirmed_design(string table, string column, bool nullable) =>
         Assert.Equal(nullable ? 1 : 0, await db.ScalarAsync<int>(
             $"SELECT CAST(is_nullable AS int) FROM sys.columns WHERE object_id = OBJECT_ID('{table}') AND name = '{column}'"));

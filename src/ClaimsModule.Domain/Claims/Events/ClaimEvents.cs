@@ -65,4 +65,49 @@ public sealed record ValidationIssueRaised(
     Guid OrganisationId,
     Guid? ActorUserId,
     DateTimeOffset OccurredAt,
-    ValidationIssue Issue) : ClaimDomainEvent(ClaimId, OrganisationId, ActorUserId, OccurredAt);
+    Guid IssueId,
+    string RuleCode,
+    ValidationSeverity Severity,
+    string Field,
+    string Message) : ClaimDomainEvent(ClaimId, OrganisationId, ActorUserId, OccurredAt);
+
+public sealed record ValidationIssueAcknowledged(
+    Guid ClaimId,
+    Guid OrganisationId,
+    Guid? ActorUserId,
+    DateTimeOffset OccurredAt,
+    Guid IssueId,
+    string RuleCode,
+    string Message) : ClaimDomainEvent(ClaimId, OrganisationId, ActorUserId, OccurredAt);
+
+public sealed record ClaimHandlerAssigned(
+    Guid ClaimId,
+    Guid OrganisationId,
+    Guid? ActorUserId,
+    DateTimeOffset OccurredAt,
+    Guid? PreviousHandlerId,
+    string? PreviousHandlerName,
+    Guid HandlerId,
+    string HandlerName) : ClaimDomainEvent(ClaimId, OrganisationId, ActorUserId, OccurredAt);
+
+public sealed record ClaimPolicyLinked(
+    Guid ClaimId,
+    Guid OrganisationId,
+    Guid? ActorUserId,
+    DateTimeOffset OccurredAt,
+    PolicyReference? PreviousPolicy,
+    PolicyReference Policy) : ClaimDomainEvent(ClaimId, OrganisationId, ActorUserId, OccurredAt);
+
+public sealed record ClaimNotesUpdated(
+    Guid ClaimId,
+    Guid OrganisationId,
+    Guid? ActorUserId,
+    DateTimeOffset OccurredAt,
+    string? PreviousNotes,
+    string? Notes) : ClaimDomainEvent(ClaimId, OrganisationId, ActorUserId, OccurredAt);
+
+public sealed record ReserveLimitOverrideGranted(
+    Guid ClaimId,
+    Guid OrganisationId,
+    Guid? ActorUserId,
+    DateTimeOffset OccurredAt) : ClaimDomainEvent(ClaimId, OrganisationId, ActorUserId, OccurredAt);

@@ -4,6 +4,7 @@ using ClaimsModule.Domain.Claims;
 using ClaimsModule.Domain.Common;
 using ClaimsModule.Domain.Reserves;
 using ClaimsModule.Domain.Shared;
+using ClaimsModule.Persistence.Idempotency;
 using ClaimsModule.Persistence.Sequences;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -32,7 +33,7 @@ internal sealed class GlIdempotencyKeyConverter() : ValueConverter<GlIdempotency
 // Schema conventions of spec §15 applied to every mapped entity so they cannot be forgotten per table.
 internal static class ModelConventions
 {
-    private static readonly Type[] ExcludedFromAuditAndSoftDelete = [typeof(AuditLogEntry), typeof(ClaimNumberSequence)];
+    private static readonly Type[] ExcludedFromAuditAndSoftDelete = [typeof(AuditLogEntry), typeof(ClaimNumberSequence), typeof(IdempotencyRecord)];
     private static readonly Type[] RowVersioned = [typeof(Claim), typeof(ReserveComponent)];
     private static readonly Type[] RequiresCreator = [typeof(Claim)];
 
@@ -58,7 +59,9 @@ internal static class ModelConventions
 
             if (typeof(Entity).IsAssignableFrom(clrType))
             {
-                builder.Property(nameof(Entity.Id)).HasDefaultValueSql("NEWSEQUENTIALID()");
+                // Ids are always assigned by the domain; the DB default only serves ad-hoc inserts. Without
+                // ValueGeneratedNever EF would treat a new child with a set key as an existing row (UPDATE → 0 rows).
+                builder.Property(nameof(Entity.Id)).HasDefaultValueSql("NEWSEQUENTIALID()").ValueGeneratedNever();
             }
 
             if (RowVersioned.Contains(clrType))
@@ -103,6 +106,7 @@ internal static class ModelConventions
     public static bool IsTenantOwned(IReadOnlyEntityType entityType) =>
         !entityType.IsOwned()
         && entityType.ClrType != typeof(ClaimNumberSequence)
+        && entityType.ClrType != typeof(IdempotencyRecord)
         && entityType.FindProperty(ShadowProperties.OrganisationId)?.ClrType == typeof(Guid);
 
     private static void StoreEnumsAsStrings(IMutableEntityType entityType)

@@ -12,8 +12,11 @@ public abstract record ReserveDomainEvent(
     Guid ReserveTransactionId,
     ReserveComponentType Component) : ClaimDomainEvent(ClaimId, OrganisationId, ActorUserId, OccurredAt);
 
-public interface IReserveTransactionBecameEffective
+// Implemented by the events after which the General Ledger posting job must run (after commit).
+public interface IGlPostingRequired
 {
+    Guid OrganisationId { get; }
+
     Guid ClaimId { get; }
 
     Guid ReserveTransactionId { get; }
@@ -49,7 +52,7 @@ public sealed record ReserveTransactionAutoApproved(
     Money NewBalance,
     string IdempotencyKey)
     : ReserveDomainEvent(ClaimId, OrganisationId, ActorUserId, OccurredAt, ReserveComponentId, ReserveTransactionId, Component),
-      IReserveTransactionBecameEffective;
+      IGlPostingRequired;
 
 public sealed record ReserveTransactionApproved(
     Guid ClaimId,
@@ -64,7 +67,7 @@ public sealed record ReserveTransactionApproved(
     Money NewBalance,
     string IdempotencyKey)
     : ReserveDomainEvent(ClaimId, OrganisationId, ActorUserId, OccurredAt, ReserveComponentId, ReserveTransactionId, Component),
-      IReserveTransactionBecameEffective;
+      IGlPostingRequired;
 
 public sealed record ReserveTransactionRejected(
     Guid ClaimId,
@@ -112,5 +115,19 @@ public sealed record ReserveTransactionPostingFailed(
     ReserveComponentType Component,
     Money Delta,
     string IdempotencyKey,
+    string? JobId,
     string FailureReason)
     : ReserveDomainEvent(ClaimId, OrganisationId, ActorUserId, OccurredAt, ReserveComponentId, ReserveTransactionId, Component);
+
+public sealed record ReserveTransactionPostingRetried(
+    Guid ClaimId,
+    Guid OrganisationId,
+    Guid? ActorUserId,
+    DateTimeOffset OccurredAt,
+    Guid ReserveComponentId,
+    Guid ReserveTransactionId,
+    ReserveComponentType Component,
+    string IdempotencyKey,
+    string? PreviousFailureReason)
+    : ReserveDomainEvent(ClaimId, OrganisationId, ActorUserId, OccurredAt, ReserveComponentId, ReserveTransactionId, Component),
+      IGlPostingRequired;

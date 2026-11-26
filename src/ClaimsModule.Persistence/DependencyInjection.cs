@@ -1,9 +1,13 @@
 using ClaimsModule.Application.Abstractions;
+using ClaimsModule.Application.Claims;
+using ClaimsModule.Application.ReferenceData;
 using ClaimsModule.Domain.Claims;
 using ClaimsModule.Domain.Documents;
 using ClaimsModule.Domain.Policies;
 using ClaimsModule.Domain.ReferenceData;
 using ClaimsModule.Domain.Reserves;
+using ClaimsModule.Persistence.Idempotency;
+using ClaimsModule.Persistence.Queries;
 using ClaimsModule.Persistence.Repositories;
 using ClaimsModule.Persistence.Services;
 using Microsoft.EntityFrameworkCore;
@@ -36,6 +40,13 @@ public static class DependencyInjection
 
         services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<IClaimNumberGenerator, SqlClaimNumberGenerator>();
+
+        services.AddScoped<IClaimQueries, ClaimQueries>();
+        services.AddScoped<IReferenceDataQueries, ReferenceDataQueries>();
+        services.AddScoped<IOrganisationQueries, OrganisationQueries>();
+        services.AddScoped<IdempotencyStore>();
+        services.AddScoped<IIdempotencyStore>(sp => sp.GetRequiredService<IdempotencyStore>());
+        services.AddScoped<IIdempotencyMaintenance>(sp => sp.GetRequiredService<IdempotencyStore>());
 
         return services;
     }

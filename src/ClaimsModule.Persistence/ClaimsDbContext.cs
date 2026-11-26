@@ -9,8 +9,10 @@ using ClaimsModule.Domain.ReferenceData;
 using ClaimsModule.Domain.Reserves;
 using ClaimsModule.Domain.Shared;
 using ClaimsModule.Persistence.Conventions;
+using ClaimsModule.Persistence.Idempotency;
 using ClaimsModule.Persistence.Sequences;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace ClaimsModule.Persistence;
@@ -38,6 +40,8 @@ public sealed class ClaimsDbContext(
     public DbSet<AuditLogEntry> AuditLogEntries => Set<AuditLogEntry>();
 
     public DbSet<ClaimNumberSequence> ClaimNumberSequences => Set<ClaimNumberSequence>();
+
+    public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
     // Read by the global query filter on every query. Without an organisation context it is Guid.Empty,
     // so tenant-owned data is never returned unfiltered.
@@ -77,6 +81,23 @@ public sealed class ClaimsDbContext(
 
         await PublishCommittedEventsAsync(cancellationToken);
         return result;
+    }
+
+    public async Task<bool> TryAcquireTransactionLockAsync(string resource, TimeSpan timeout, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(resource);
+        var transaction = Database.CurrentTransaction
+            ?? throw new InvalidOperationException("A transaction-scoped lock requires an active transaction.");
+
+        var connection = Database.GetDbConnection();
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction.GetDbTransaction();
+        command.CommandText = "DECLARE @result int; EXEC @result = sp_getapplock @Resource = @resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = @timeout; SELECT @result;";
+        AddParameter(command, "@resource", System.Data.DbType.String, resource);
+        AddParameter(command, "@timeout", System.Data.DbType.Int32, (int)timeout.TotalMilliseconds);
+
+        var result = Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken), System.Globalization.CultureInfo.InvariantCulture);
+        return result >= 0;
     }
 
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
@@ -127,6 +148,15 @@ public sealed class ClaimsDbContext(
         configurationBuilder.Properties<Money>().HaveConversion<MoneyConverter>().HavePrecision(19, 4);
         configurationBuilder.Properties<ClaimNumber>().HaveConversion<ClaimNumberConverter>();
         configurationBuilder.Properties<GlIdempotencyKey>().HaveConversion<GlIdempotencyKeyConverter>();
+    }
+
+    private static void AddParameter(System.Data.Common.DbCommand command, string name, System.Data.DbType type, object value)
+    {
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = name;
+        parameter.DbType = type;
+        parameter.Value = value;
+        command.Parameters.Add(parameter);
     }
 
     private async Task DispatchDomainEventsAsync(CancellationToken cancellationToken)
@@ -200,7 +230,8 @@ public sealed class ClaimsDbContext(
         foreach (var entry in ChangeTracker.Entries())
         {
             if (entry.Metadata.IsOwned() || entry.Metadata.FindProperty(ShadowProperties.CreatedAt) is null
-                || entry.Metadata.ClrType == typeof(AuditLogEntry) || entry.Metadata.ClrType == typeof(ClaimNumberSequence))
+                || entry.Metadata.ClrType == typeof(AuditLogEntry) || entry.Metadata.ClrType == typeof(ClaimNumberSequence)
+                || entry.Metadata.ClrType == typeof(IdempotencyRecord))
             {
                 continue;
             }

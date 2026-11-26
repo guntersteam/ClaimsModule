@@ -4,6 +4,7 @@ using ClaimsModule.Domain.Documents;
 using ClaimsModule.Domain.Policies;
 using ClaimsModule.Domain.ReferenceData;
 using ClaimsModule.Persistence.Conventions;
+using ClaimsModule.Persistence.Idempotency;
 using ClaimsModule.Persistence.Seed;
 using ClaimsModule.Persistence.Sequences;
 using Microsoft.EntityFrameworkCore;
@@ -94,5 +95,18 @@ internal sealed class ClaimNumberSequenceConfiguration : IEntityTypeConfiguratio
     {
         builder.ToTable("ClaimNumberSequences", t => t.HasCheckConstraint("CK_ClaimNumberSequences_LastValue", "[LastValue] > 0"));
         builder.HasKey(s => new { s.OrganisationId, s.Year });
+    }
+}
+
+internal sealed class IdempotencyRecordConfiguration : IEntityTypeConfiguration<IdempotencyRecord>
+{
+    public void Configure(EntityTypeBuilder<IdempotencyRecord> builder)
+    {
+        builder.ToTable("IdempotencyRecords");
+        builder.HasKey(r => new { r.OrganisationId, r.Key });
+        builder.Property(r => r.Key).HasMaxLength(200);
+        builder.Property(r => r.RequestHash).HasMaxLength(64).IsFixedLength().IsRequired();
+        builder.Property(r => r.ContentType).HasMaxLength(100);
+        builder.HasIndex(r => new { r.OrganisationId, r.CreatedAt });
     }
 }

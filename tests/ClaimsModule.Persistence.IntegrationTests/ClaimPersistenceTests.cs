@@ -29,10 +29,10 @@ public class ClaimPersistenceTests(DatabaseFixture db)
         Assert.Equal(new Money(25_000.1234m), loaded.LossEvent.EstimatedLossAmount);
         Assert.Equal("COL-FIRE", loaded.LossEvent.CauseOfLossCode);
         var party = Assert.Single(loaded.Parties);
-        Assert.Equal(new PartyName(PartyType.Person, "Jane", "Doe", null), party.Name);
-        Assert.Equal(new ContactDetails("jane@example.com", null), party.Contact);
+        Assert.Equal(PartyName.Person("Jane", "Doe"), party.Name);
+        Assert.Equal(ContactDetails.Create("jane@example.com", null), party.Contact);
         Assert.True(Assert.Single(loaded.RiskObjects).IsPrimary);
-        Assert.Equal("BR-C-06", Assert.Single(loaded.ValidationIssues).RuleCode);
+        Assert.Empty(loaded.ValidationIssues);
 
         var entry = context.Entry(loaded);
         Assert.Equal(user.UserId, entry.Property<Guid>("UserCreated").CurrentValue);
@@ -44,14 +44,35 @@ public class ClaimPersistenceTests(DatabaseFixture db)
     {
         var user = TestUser.For(Organisation);
         var claim = TestData.Claim(Organisation);
-        TestData.AddParty(claim, PartyRole.Witness, new PartyName(PartyType.Company, null, null, "Acme"), new ContactDetails(null, null));
+        claim.AddParty(new NewClaimParty(PartyRole.Witness, PartyName.Company("Acme"), ContactDetails.None, null), TestData.Handler, TestData.Now);
         await SaveAsync(user, claim);
 
         await using var context = db.CreateContext(user);
         var loaded = await new ClaimRepository(context).GetByIdAsync(claim.Id);
 
         Assert.Null(loaded!.Policy);
-        Assert.Contains(loaded.Parties, p => p.Contact == new ContactDetails(null, null));
+        Assert.Contains(loaded.Parties, p => p.Contact == ContactDetails.None);
+        var issue = Assert.Single(loaded.ValidationIssues);
+        Assert.Equal(("BR-C-06", claim.ValidationIssues.Single().IssueId), (issue.RuleCode, issue.IssueId));
+    }
+
+    // Regression: domain-assigned Guid keys must be inserted, not treated as existing rows (UPDATE of 0 rows → 409).
+    [Fact]
+    public async Task Child_added_to_a_loaded_claim_is_inserted()
+    {
+        var user = TestUser.For(Organisation);
+        var claim = TestData.Claim(Organisation);
+        await SaveAsync(user, claim);
+
+        await using (var context = db.CreateContext(user))
+        {
+            var loaded = await new ClaimRepository(context).GetByIdAsync(claim.Id);
+            loaded!.AddParty(new NewClaimParty(PartyRole.Witness, PartyName.Company("Acme"), ContactDetails.None, null), TestData.Handler, TestData.Now);
+            await context.SaveChangesAsync();
+        }
+
+        await using var verify = db.CreateContext(user);
+        Assert.Equal(2, (await new ClaimRepository(verify).GetByIdAsync(claim.Id))!.Parties.Count);
     }
 
     [Fact]
@@ -94,9 +115,9 @@ public class ClaimPersistenceTests(DatabaseFixture db)
         var a = await first.Claims.SingleAsync(c => c.Id == claim.Id);
         var b = await second.Claims.SingleAsync(c => c.Id == claim.Id);
 
-        TestData.Set(a, nameof(Claim.Notes), "first");
+        a.UpdateNotes("first", TestData.Handler, TestData.Now);
         await first.SaveChangesAsync();
-        TestData.Set(b, nameof(Claim.Notes), "second");
+        b.UpdateNotes("second", TestData.Handler, TestData.Now);
 
         await Assert.ThrowsAsync<ConcurrencyConflictException>(() => second.SaveChangesAsync());
         Assert.NotNull(first.Entry(a).Property<DateTimeOffset?>("UpdatedAt").CurrentValue);
@@ -123,7 +144,7 @@ public class ClaimPersistenceTests(DatabaseFixture db)
     public async Task Only_one_primary_risk_object_per_claim()
     {
         var claim = TestData.Claim(Organisation);
-        TestData.AddRiskObject(claim, isPrimary: true);
+        DomainBypass.AddSecondPrimaryRiskObject(claim);
 
         await Assert.ThrowsAsync<DbUpdateException>(() => SaveAsync(TestUser.For(Organisation), claim));
     }
@@ -135,19 +156,19 @@ public class ClaimPersistenceTests(DatabaseFixture db)
         var dispatcher = new RecordingDispatcher();
         await using var context = db.CreateContext(user, dispatcher);
         var claim = TestData.Claim(Organisation);
-        var created = new ClaimCreated(claim.Id, Organisation, user.UserId, TestData.Now, claim.Number.Value, null, "COL-FIRE", TestData.Now, 1, 1);
-        TestData.RaiseEvent(claim, created);
+        var raised = claim.DomainEvents.ToList();
 
         await context.ExecuteInTransactionAsync(async ct =>
         {
             context.Claims.Add(claim);
             await context.SaveChangesAsync(ct);
-            Assert.Equal([created], dispatcher.BeforeCommit);
+            Assert.Equal(raised, dispatcher.BeforeCommit);
             Assert.Empty(dispatcher.AfterCommit);
             return true;
         });
 
-        Assert.Equal([created], dispatcher.AfterCommit);
+        Assert.Contains(raised, e => e is ClaimCreated);
+        Assert.Equal(raised, dispatcher.AfterCommit);
         Assert.Empty(claim.DomainEvents);
     }
 
