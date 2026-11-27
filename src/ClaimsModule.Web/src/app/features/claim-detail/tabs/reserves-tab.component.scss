@@ -1,0 +1,84 @@
+.container {
+  min-height: 560px; // room for the slide-in panel
+  background: transparent;
+}
+
+.drawer {
+  background: var(--mat-sys-surface);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  h2 {
+    font: var(--mat-sys-title-medium);
+  }
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.summary {
+  display: grid;
+  gap: 2px;
+}
+
+.summary.pending {
+  border-color: #ffb300;
+  background: #fff8e1;
+}
+
+.component-name {
+  font: var(--mat-sys-title-small);
+}
+
+.balance {
+  font: var(--mat-sys-headline-small);
+}
+
+.pending-amount {
+  color: var(--tone-warning-fg);
+  font-weight: 500;
+}
+
+.net {
+  margin: 8px 0 16px;
+}
+
+.history {
+  padding: 0;
+
+  table {
+    width: 100%;
+    min-width: 1080px;
+  }
+}
+
+.numeric {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.small {
+  font-size: 12px;
+}
+
+.row-actions {
+  white-space: nowrap;
+  text-align: right;
+
+  button {
+    margin-left: 4px;
+  }
+}
+
+.highlight {
+  background: var(--tone-info-bg);
+}

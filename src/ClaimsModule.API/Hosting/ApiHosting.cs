@@ -67,12 +67,34 @@ public sealed class CorrelationIdMiddleware(RequestDelegate next, ILogger<Correl
     }
 }
 
+// Decision F-1: cross-origin access for the separately hosted SPA (Azure Static Web Apps). Empty = no CORS at all.
+public sealed class CorsSettings
+{
+    public const string SectionName = "Cors";
+    public const string PolicyName = "ClaimsSpa";
+
+    public string[] AllowedOrigins { get; init; } = [];
+
+    public string[] NormalisedOrigins() =>
+        AllowedOrigins.Where(o => !string.IsNullOrWhiteSpace(o)).Select(o => o.Trim().TrimEnd('/')).ToArray();
+}
+
 public static class ApiHosting
 {
     public const long MaxUploadRequestBytes = 51L * 1024 * 1024;
 
     public static IServiceCollection AddClaimsApi(this IServiceCollection services, IConfiguration configuration)
     {
+        var origins = (configuration.GetSection(CorsSettings.SectionName).Get<CorsSettings>() ?? new CorsSettings()).NormalisedOrigins();
+        if (origins.Length > 0)
+        {
+            services.AddCors(options => options.AddPolicy(CorsSettings.PolicyName, policy => policy
+                .WithOrigins(origins)
+                .WithMethods(HttpMethods.Get, HttpMethods.Post, HttpMethods.Put, HttpMethods.Delete)
+                .WithHeaders("Authorization", "Content-Type", IdempotencyHeaders.Key, HttpCorrelationContext.HeaderName)
+                .WithExposedHeaders(HttpCorrelationContext.HeaderName)));
+        }
+
         services.AddExecutionContext(configuration);
         services.AddClaimsAuthentication(configuration);
         services.AddExceptionHandler<ApiExceptionHandler>();
@@ -118,6 +140,12 @@ public static class ApiHosting
     public static WebApplication UseClaimsApi(this WebApplication app)
     {
         app.UseExceptionHandler();
+
+        if ((app.Configuration.GetSection(CorsSettings.SectionName).Get<CorsSettings>() ?? new CorsSettings()).NormalisedOrigins().Length > 0)
+        {
+            app.UseCors(CorsSettings.PolicyName);
+        }
+
         app.UseMiddleware<CorrelationIdMiddleware>();
         app.UseMiddleware<IdempotencyBufferingMiddleware>();
 

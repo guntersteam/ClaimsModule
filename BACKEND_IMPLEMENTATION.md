@@ -124,6 +124,7 @@ download. Writes accept `Idempotency-Key`.
 | `GET /api/claims/{id}/documents` | `ListClaimDocumentsQuery` | any |
 | `GET /api/files/local?path&expires&signature` | Signed local download (Q-32; only with the LocalFileSystem provider) | anonymous, HMAC-signed |
 | `GET /api/reference/cause-of-loss-codes`, `GET /api/reference/claim-statuses` | Reference data | any |
+| `GET /api/reference/reserve-authority-thresholds` | `GetReserveAuthorityThresholdsQuery` (added in Phase 4, decision F-4) | any |
 | `GET /api/policies/search?q=` | `SearchPoliciesQuery` | any |
 | `GET /api/users/handlers` | `ListHandlersQuery` | any |
 | `POST /api/auth/mock-login`, `GET /api/auth/mock-users` | Reviewer test accounts (Q-33), behind `Auth:MockLoginEnabled` | anonymous |
@@ -140,6 +141,12 @@ download. Writes accept `Idempotency-Key`.
 | 500 | `ServerError` (no details) |
 
 `X-Correlation-ID` is accepted or generated, echoed in the response, written on every audit entry and passed to jobs.
+
+**CORS (added in Phase 4, decision F-1).** The `Cors:AllowedOrigins` setting is empty by default, so no CORS headers
+are sent. When set (e.g. the Azure Static Web Apps URL), the API:
+- allows GET/POST/PUT/DELETE;
+- allows the `Authorization`, `Content-Type`, `Idempotency-Key` and `X-Correlation-ID` headers;
+- exposes `X-Correlation-ID`.
 
 ## 5. Background jobs and their business purpose
 
@@ -239,6 +246,10 @@ locks, scoped to the transaction, used where a row version can't express the rac
 
 All suites were run on 2026-11-26 against SQL Server LocalDB 2022: `dotnet test ClaimsModule.sln -c Release`,
 **210 passed, 0 failed**. The DB suites create and drop a uniquely named database per run.
+
+Phase 4 added 3 API integration tests (thresholds endpoint; no CORS headers by default; a configured origin gets
+the preflight and the exposed header, a foreign origin doesn't). Final run on 2026-11-27: **213 passed**
+(Domain 67, Architecture 23, Persistence 66, API 57).
 
 | Project | Tests | Covers |
 |---|---|---|

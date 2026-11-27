@@ -5,6 +5,7 @@ using ClaimsModule.Application.Common;
 using ClaimsModule.Domain.Claims;
 using ClaimsModule.Domain.Policies;
 using ClaimsModule.Domain.ReferenceData;
+using ClaimsModule.Domain.Reserves;
 using ClaimsModule.Domain.Shared;
 using FluentValidation;
 
@@ -64,6 +65,25 @@ public sealed class ListClaimStatusesQueryHandler : IQueryHandler<ListClaimStatu
         IReadOnlyList<ClaimStatusDto> statuses = ClaimStatusTransitions.All().Select(p => new ClaimStatusDto(p.Key, p.Value)).ToList();
         return Task.FromResult(statuses);
     }
+}
+
+// [S] §6.3 / §3 authority thresholds, exposed so the UI's authority indicator uses the domain's values (decision F-4).
+public sealed record ReserveAuthorityThresholdsDto(
+    decimal AutoApprovalLimit,
+    decimal SupervisorLimit,
+    decimal ManagerLimit,
+    decimal AggregateClaimLimit);
+
+public sealed record GetReserveAuthorityThresholdsQuery : IQuery<ReserveAuthorityThresholdsDto>;
+
+public sealed class GetReserveAuthorityThresholdsQueryHandler : IQueryHandler<GetReserveAuthorityThresholdsQuery, ReserveAuthorityThresholdsDto>
+{
+    public Task<ReserveAuthorityThresholdsDto> Handle(GetReserveAuthorityThresholdsQuery query, CancellationToken cancellationToken) =>
+        Task.FromResult(new ReserveAuthorityThresholdsDto(
+            ReserveAuthority.AutoApprovalLimit.Amount,
+            ReserveAuthority.SupervisorLimit.Amount,
+            ReserveAuthority.ManagerLimit.Amount,
+            ReserveAuthority.AggregateClaimLimit.Amount));
 }
 
 // [S] §10.3 GET /api/policies/search?q=.

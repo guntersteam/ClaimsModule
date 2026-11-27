@@ -54,6 +54,5 @@ public static class DependencyInjection
     public static void ConfigureDbContext(DbContextOptionsBuilder options, string connectionString) =>
         options
             .UseSqlServer(connectionString, sql => sql.MigrationsAssembly(typeof(ClaimsDbContext).Assembly.FullName))
-            // Reference data and the audit log are filtered differently from the claims they relate to, by design.
             .ConfigureWarnings(w => w.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning));
 }

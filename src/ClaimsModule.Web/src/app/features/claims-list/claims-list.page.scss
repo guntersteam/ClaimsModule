@@ -1,0 +1,45 @@
+.count {
+  margin: 8px 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.claims-table {
+  width: 100%;
+  min-width: 900px;
+}
+
+.claim-row {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mat-sys-surface-container);
+  }
+}
+
+.claim-link {
+  color: var(--mat-sys-primary);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.status-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sla {
+  color: var(--mat-sys-error);
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.numeric {
+  text-align: right;
+}

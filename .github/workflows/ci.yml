@@ -54,3 +54,32 @@ jobs:
         with:
           name: test-results
           path: "**/TestResults/*.trx"
+
+  # Angular SPA (Phase 4): lint, unit/component tests and a production build. The Playwright end-to-end suite needs the
+  # API and a database and runs locally (decision F-3).
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/ClaimsModule.Web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/ClaimsModule.Web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npx ng lint
+
+      - name: Unit and component tests
+        run: npx ng test --watch=false
+
+      - name: Build
+        run: npx ng build --configuration production

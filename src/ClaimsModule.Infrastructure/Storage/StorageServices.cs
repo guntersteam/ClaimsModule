@@ -37,13 +37,11 @@ public sealed class LocalFileSystemStorageOptions
 {
     public string RootPath { get; init; } = "uploads";
 
-    // Prefix for download links, e.g. https://api.example.com. Empty produces relative links.
     public string? PublicBaseUrl { get; init; }
 
     public string? SigningKey { get; init; }
 }
 
-// [S] §13 / BR-D-02: read access through a short-lived SAS URL; bytes are never proxied through the API.
 public sealed class AzureBlobStorageService : IStorageService
 {
     private readonly BlobContainerClient _container;
@@ -91,7 +89,6 @@ public sealed class AzureBlobStorageService : IStorageService
         _container.GetBlobClient(path).DeleteIfExistsAsync(cancellationToken: cancellationToken);
 }
 
-// BR-D-03 local fallback. Download links are signed and expire like SAS URLs (decision Q-32).
 public sealed class LocalFileSystemStorageService : IStorageService
 {
     public const string DownloadRoute = "/api/files/local";

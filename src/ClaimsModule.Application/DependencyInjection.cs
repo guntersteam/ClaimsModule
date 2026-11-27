@@ -28,7 +28,6 @@ public static class DependencyInjection
 
         services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
 
-        // AutoMapper 15 is commercially licensed (free Community tier); without a key it only logs a warning.
         services.AddAutoMapper(cfg => cfg.LicenseKey = configuration["AutoMapper:LicenseKey"], assembly);
 
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();

@@ -1,6 +1,7 @@
 # Claims Management System — Architecture
 
-> **Phases 1–3: domain analysis, backend architecture, database and persistence layer, backend application.**
+> **Phases 1–4: domain analysis, backend architecture, database and persistence layer, backend application, Angular
+> frontend.**
 >
 > | Layer | Current state |
 > |---|---|
@@ -8,7 +9,8 @@
 > | Application | Implemented (Phase 3): commands, queries, validators, DTOs, audit-trail and GL-trigger event handlers. See [BACKEND_IMPLEMENTATION.md](BACKEND_IMPLEMENTATION.md). |
 > | Persistence | Implemented in Phase 2 ([DATABASE_DESIGN.md](DATABASE_DESIGN.md)); query services and the idempotency store added in Phase 3. |
 > | Infrastructure | Hangfire jobs and scheduler, Azure Blob and local storage, simulated GL (Phase 3). |
-> | API | Controllers, JWT + mock login, role policies, error mapping, correlation ids, `Idempotency-Key`, Hangfire dashboard (Phase 3). |
+> | API | Controllers, JWT + mock login, role policies, error mapping, correlation ids, `Idempotency-Key`, Hangfire dashboard (Phase 3); configuration-driven CORS and the authority-thresholds endpoint (Phase 4). |
+> | Web (`src/ClaimsModule.Web`) | Angular 22 SPA (Phase 4). See [FRONTEND_IMPLEMENTATION.md](FRONTEND_IMPLEMENTATION.md). |
 >
 > The requirements catalogue, business rules and the full specification issue register (Q-01…Q-46) are in
 > [docs/domain-analysis.md](docs/domain-analysis.md).
@@ -227,7 +229,8 @@ flowchart TD
 | `tests/ClaimsModule.Domain.UnitTests` | Domain | Domain behaviour. | 67 tests |
 | `tests/ClaimsModule.ArchitectureTests` | API (whole graph) | Enforces the dependency rules in this section. | 23 tests |
 | `tests/ClaimsModule.Persistence.IntegrationTests` | Persistence, Infrastructure | Schema, mappings, constraints, tenancy, concurrency, counter, audit log, on a throwaway SQL Server database. | 66 tests |
-| `tests/ClaimsModule.Api.IntegrationTests` | API | Handlers, API and Hangfire jobs end to end on the real host and a throwaway SQL Server database. | 54 tests |
+| `tests/ClaimsModule.Api.IntegrationTests` | API | Handlers, API and Hangfire jobs end to end on the real host and a throwaway SQL Server database. | 57 tests |
+| `src/ClaimsModule.Web` (npm, outside the .sln) | API over HTTP only | Angular SPA: claims list, FNOL intake, claim detail. | 86 Vitest tests, 6 Playwright E2E scenarios |
 
 **Namespaces** follow `ClaimsModule.<Layer>.<Feature>[.<Sub>]`:
 
@@ -300,7 +303,9 @@ flowchart TD
 "infrastructure", "API" and "spec gaps" is implemented, except adding risk objects after intake (deferred, P3-4). See
 [BACKEND_IMPLEMENTATION.md](BACKEND_IMPLEMENTATION.md).
 
-**Remaining:** the Angular frontend, Azure deployment. The scope originally planned for Phase 3 is kept below for
+**Phase 4 — Angular frontend: done.** See [FRONTEND_IMPLEMENTATION.md](FRONTEND_IMPLEMENTATION.md).
+
+**Remaining:** Azure deployment (Static Web Apps + App Service, decision F-1). The scope originally planned for Phase 3 is kept below for
 reference.
 
 - **Domain behaviour:**

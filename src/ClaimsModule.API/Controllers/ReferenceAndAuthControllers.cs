@@ -20,6 +20,10 @@ public sealed class ReferenceDataController(ISender sender) : ControllerBase
     [HttpGet("claim-statuses")]
     public Task<IReadOnlyList<ClaimStatusDto>> ClaimStatuses(CancellationToken cancellationToken) =>
         sender.Send(new ListClaimStatusesQuery(), cancellationToken);
+
+    [HttpGet("reserve-authority-thresholds")]
+    public Task<ReserveAuthorityThresholdsDto> ReserveAuthorityThresholds(CancellationToken cancellationToken) =>
+        sender.Send(new GetReserveAuthorityThresholdsQuery(), cancellationToken);
 }
 
 [ApiController]

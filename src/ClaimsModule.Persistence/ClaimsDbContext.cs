@@ -43,8 +43,6 @@ public sealed class ClaimsDbContext(
 
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
-    // Read by the global query filter on every query. Without an organisation context it is Guid.Empty,
-    // so tenant-owned data is never returned unfiltered.
     internal Guid CurrentOrganisationId => currentUser.OrganisationId ?? Guid.Empty;
 
     Task IUnitOfWork.SaveChangesAsync(CancellationToken cancellationToken) => SaveChangesAsync(cancellationToken);

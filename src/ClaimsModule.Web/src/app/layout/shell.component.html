@@ -1,0 +1,47 @@
+<a class="skip-link" href="#main">Skip to content</a>
+<mat-toolbar class="app-bar" role="banner">
+  <a class="brand" routerLink="/claims" aria-label="Claims Module home">
+    <mat-icon aria-hidden="true">shield</mat-icon>
+    <span>Claims Module</span>
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a mat-button routerLink="/claims" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Claims</a>
+  </nav>
+  <span class="spacer"></span>
+  <a mat-flat-button class="new-claim" routerLink="/claims/new" aria-label="Log New Claim">
+    <mat-icon>add</mat-icon>
+    <span class="label">Log New Claim</span>
+  </a>
+  @if (session.user(); as user) {
+    <button mat-button class="user" [matMenuTriggerFor]="userMenu" aria-label="Account menu" data-testid="user-menu">
+      <mat-icon aria-hidden="true">account_circle</mat-icon>
+      <span class="user-text">
+        <span class="user-name" data-testid="current-user">{{ user.displayName }}</span>
+        <span class="user-role" data-testid="current-role">{{ user.role | humanize }}</span>
+      </span>
+      <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
+    </button>
+    <mat-menu #userMenu="matMenu" xPosition="before">
+      <div class="menu-heading" mat-menu-item disabled>Switch user (testing)</div>
+      @for (candidate of mockUsers(); track candidate.username) {
+        @if (candidate.username !== user.username) {
+          <button mat-menu-item type="button" [disabled]="switching()" (click)="switchTo(candidate)" [attr.data-testid]="'switch-' + candidate.username">
+            <mat-icon>swap_horiz</mat-icon>
+            <span>{{ candidate.displayName }} · {{ candidate.role | humanize }}</span>
+          </button>
+        }
+      }
+      <mat-divider />
+      <button mat-menu-item type="button" (click)="signOut()" data-testid="sign-out">
+        <mat-icon>logout</mat-icon>
+        <span>Sign out</span>
+      </button>
+    </mat-menu>
+  }
+</mat-toolbar>
+@if (navigating() || switching()) {
+  <mat-progress-bar mode="indeterminate" class="nav-progress" aria-label="Loading page" />
+}
+<main id="main" tabindex="-1">
+  <router-outlet />
+</main>

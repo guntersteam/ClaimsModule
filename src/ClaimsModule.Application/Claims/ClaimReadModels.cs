@@ -159,8 +159,6 @@ public sealed record ClaimListFilter(
 public sealed record SlaBreachCandidate(Guid ClaimId, string ClaimNumber, ClaimStatus Status, DateTimeOffset LastUpdatedAt);
 
 public sealed record StalePosting(Guid ReserveTransactionId, Guid ClaimId, string IdempotencyKey, DateTimeOffset ApprovedAt);
-
-// Read side of the Claims context. Every method is tenant-scoped through the persistence query filter.
 public interface IClaimQueries
 {
     Task<PagedResult<ClaimSummaryDto>> ListAsync(ClaimListFilter filter, DateTimeOffset now, CancellationToken cancellationToken = default);
@@ -185,7 +183,6 @@ public interface IClaimQueries
     Task<IReadOnlyList<StalePosting>> FindStalePendingPostingsAsync(DateTimeOffset approvedBefore, CancellationToken cancellationToken = default);
 }
 
-// The only cross-tenant read (decision P3-1): organisation ids for background-job fan-out. Never returns tenant data.
 public interface IOrganisationQueries
 {
     Task<IReadOnlyList<Guid>> ListOrganisationIdsAsync(CancellationToken cancellationToken = default);
