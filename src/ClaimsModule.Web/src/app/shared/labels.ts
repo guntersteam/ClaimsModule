@@ -1,4 +1,4 @@
-import { ApprovalStatus, ClaimStatus, PostingStatus } from '../core/api/api.models';
+import { ApprovalStatus, ClaimStatus, PostingStatus } from '../core/api/models';
 
 /** 'UnderInvestigation' → 'Under investigation', 'ThirdParty' → 'Third party'; acronyms such as 'ALAE' stay as-is. */
 export function humanize(value: string | null | undefined): string {

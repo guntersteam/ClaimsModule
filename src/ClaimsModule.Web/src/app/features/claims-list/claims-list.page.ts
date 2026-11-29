@@ -8,7 +8,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, combineLatest, map, of, switchMap, tap } from 'rxjs';
-import { CauseOfLossCode, ClaimSummary, PagedResult } from '../../core/api/api.models';
+import { CauseOfLossCode, ClaimSummary, PagedResult } from '../../core/api/models';
 import { ClaimsApi } from '../../core/api/claims-api.service';
 import { ReferenceDataApi } from '../../core/api/reference-data-api.service';
 import { SessionStore } from '../../core/auth/session.store';

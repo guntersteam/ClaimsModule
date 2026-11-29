@@ -3,32 +3,12 @@ using ClaimsModule.Domain.Auditing;
 using ClaimsModule.Domain.Claims;
 using ClaimsModule.Domain.Common;
 using ClaimsModule.Domain.Reserves;
-using ClaimsModule.Domain.Shared;
 using ClaimsModule.Persistence.Idempotency;
 using ClaimsModule.Persistence.Sequences;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace ClaimsModule.Persistence.Conventions;
-
-internal static class ShadowProperties
-{
-    public const string CreatedAt = "CreatedAt";
-    public const string UpdatedAt = "UpdatedAt";
-    public const string UserCreated = "UserCreated";
-    public const string UserModified = "UserModified";
-    public const string IsDeleted = "IsDeleted";
-    public const string DeletedAt = "DeletedAt";
-    public const string RowVersion = "RowVer";
-    public const string OrganisationId = "OrganisationId";
-}
-
-internal sealed class MoneyConverter() : ValueConverter<Money, decimal>(money => money.Amount, value => new Money(value));
-
-internal sealed class ClaimNumberConverter() : ValueConverter<ClaimNumber, string>(number => number.Value, value => new ClaimNumber(value));
-
-internal sealed class GlIdempotencyKeyConverter() : ValueConverter<GlIdempotencyKey, string>(key => key.Value, value => new GlIdempotencyKey(value));
 
 // Schema conventions of spec §15 applied to every mapped entity so they cannot be forgotten per table.
 internal static class ModelConventions

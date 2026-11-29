@@ -235,7 +235,8 @@ flowchart TD
 **Namespaces** follow `ClaimsModule.<Layer>.<Feature>[.<Sub>]`:
 
 - **Domain features:** `Claims`, `Reserves`, `Documents`, `Policies`, `ReferenceData`, `Auditing`. `Common` holds the building blocks and `Shared` holds `Money` and `Actor`. Events live in `.Events` and domain services in `.Services`.
-- **Application features** will be vertical slices such as `Claims/CreateClaim/{Command, Validator, Handler}`.
+- **Application features** are vertical slices: `<Feature>/Commands/<UseCase>/` and `<Feature>/Queries/<UseCase>/` hold the request, its validator and its handler (e.g. `Claims/Commands/CreateClaim/{CreateClaimCommand, CreateClaimCommandValidator, CreateClaimCommandHandler}`); `<Feature>/Dtos`, `<Feature>/Abstractions` (feature ports) and `<Feature>/Mappings` hold the shared types. Namespaces match the folders.
+- **One top-level type per file**, named after the type, in every project.
 - **Naming** follows [S] §15.3: `VerbNounCommand`, `GetNounQuery` / `ListNounsQuery`, `…Dto`.
 
 **Application building blocks (present)**
@@ -243,7 +244,7 @@ flowchart TD
 - `Abstractions/Messaging`:
   - `ICommand<T>` is a state change and runs in a transaction.
   - `IQuery<T>` is read-only.
-- `Abstractions/Ports.cs`: `IUnitOfWork`, `ICurrentUser`, `ICorrelationContext`, `IClaimNumberGenerator`, `IDomainEventDispatcher`, `IAuditLogService`, `IGlPostingScheduler`, `IStorageService`.
+- `Abstractions` (one file per port): `IUnitOfWork`, `ICurrentUser`, `ICorrelationContext`, `IClaimNumberGenerator`, `IDomainEventDispatcher`, `IAuditLogService`, `IGlPostingScheduler`, `IStorageService`.
 - `Behaviors`: `LoggingBehavior` → `ValidationBehavior` (FluentValidation, 422) → `UnitOfWorkBehavior` (wraps commands in a transaction).
 - `DomainEvents`: the MediatR bridge (`DomainEventDispatcher`), which keeps the Domain free of MediatR.
 - `Common/Exceptions`: `RequestValidationException` (422), `NotFoundException` (404), `ForbiddenAccessException` (403), `ConcurrencyConflictException` (409). Domain rule violations are `DomainException` (422).

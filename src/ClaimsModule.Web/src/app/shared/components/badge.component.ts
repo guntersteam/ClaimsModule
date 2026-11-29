@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ClaimStatus } from '../../core/api/api.models';
+import { ClaimStatus } from '../../core/api/models';
 import { claimStatusLabel, Tone } from '../labels';
 
 /** Small text badge. Colour is never the only signal: the text always states the value. */

@@ -6,7 +6,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
 import { claim, closeAnimation, reserves, sessionStub, transaction, userDirectoryStub, USERS } from '../../../testing/test-data';
 import { API_BASE_URL } from '../../core/api/api-config';
-import { ClaimDetail, ClaimReserves, MockUser } from '../../core/api/api.models';
+import { ClaimDetail, ClaimReserves, MockUser } from '../../core/api/models';
 import { errorInterceptor } from '../../core/http/error.interceptor';
 import { NotificationService } from '../../core/http/notification.service';
 import { ClaimDetailStore } from './claim-detail.store';

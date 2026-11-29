@@ -5,12 +5,6 @@ using MediatR;
 
 namespace ClaimsModule.Application.DomainEvents;
 
-public sealed record DomainEventNotification<TEvent>(TEvent DomainEvent) : INotification
-    where TEvent : IDomainEvent;
-
-public sealed record CommittedDomainEventNotification<TEvent>(TEvent DomainEvent) : INotification
-    where TEvent : IDomainEvent;
-
 public sealed class DomainEventDispatcher(IPublisher publisher) : IDomainEventDispatcher
 {
     private static readonly ConcurrentDictionary<(Type Wrapper, Type Event), Type> ClosedTypes = new();

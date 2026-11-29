@@ -8,7 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { startWith } from 'rxjs';
-import { ClaimStatus } from '../../core/api/api.models';
+import { ClaimStatus } from '../../core/api/models';
 import { claimStatusLabel } from '../../shared/labels';
 import { ClaimDetailStore } from './claim-detail.store';
 import { ChecklistItem, closureChecklist, openChecklist, requiresReason, unacknowledgedBlockingWarnings, withdrawChecklist } from './claim-detail.logic';

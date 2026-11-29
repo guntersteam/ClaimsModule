@@ -6,7 +6,7 @@ import {
   Policy,
   ReserveComponentType,
   RiskObjectInput,
-} from '../../core/api/api.models';
+} from '../../core/api/models';
 import { toDateOnly } from '../../shared/forms';
 
 /** Business limits mirrored for form hints (LossEvent / ClaimRiskObject / ReserveTransaction in the API). */

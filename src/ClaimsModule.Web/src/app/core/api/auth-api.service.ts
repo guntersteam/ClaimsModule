@@ -2,7 +2,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from './api-config';
-import { MockLoginResponse, MockUser } from './api.models';
+import { MockLoginResponse, MockUser } from './models';
 import { SUPPRESS_ERROR_NOTIFICATION } from '../http/error.interceptor';
 
 @Injectable({ providedIn: 'root' })

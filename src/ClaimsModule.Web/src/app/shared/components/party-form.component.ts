@@ -6,10 +6,10 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { PARTY_ROLES, PartyInput, PartyRole, PartyType } from '../../core/api/api.models';
+import { PARTY_ROLES, PartyInput, PartyRole, PartyType } from '../../core/api/models';
 import { ApiError } from '../../core/api/api-error';
 import { applyServerErrors, notBlank } from '../forms';
-import { HumanizePipe } from '../pipes';
+import { HumanizePipe } from '../pipes/humanize.pipe';
 
 /** Name and contact limits of the API (PartyName / ContactDetails). */
 export const PARTY_LIMITS = { name: 255, email: 255, phone: 50 } as const;

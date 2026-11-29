@@ -1,9 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using ClaimsModule.API.Controllers;
-using ClaimsModule.Application.Claims;
-using ClaimsModule.Application.Reserves;
+using ClaimsModule.API.Contracts.Claims;
+using ClaimsModule.API.Contracts.Reserves;
+using ClaimsModule.Application.Claims.Commands.CreateClaim;
+using ClaimsModule.Application.Claims.Dtos;
+using ClaimsModule.Application.Reserves.Commands.SubmitReserveTransaction;
+using ClaimsModule.Application.Reserves.Dtos;
 using ClaimsModule.Domain.Claims;
 using ClaimsModule.Domain.Reserves;
 

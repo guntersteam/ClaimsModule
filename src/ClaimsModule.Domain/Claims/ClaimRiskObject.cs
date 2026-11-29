@@ -2,13 +2,6 @@ using ClaimsModule.Domain.Common;
 
 namespace ClaimsModule.Domain.Claims;
 
-public sealed record NewRiskObject(
-    AssetType AssetType,
-    string AssetDescription,
-    string? DamageDescription,
-    string? AssetReference,
-    bool IsPrimary);
-
 public sealed class ClaimRiskObject : Entity
 {
     public const int MaxAssetDescriptionLength = 500;

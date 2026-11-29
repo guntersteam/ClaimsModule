@@ -13,7 +13,7 @@ import {
   ReserveTransactionResult,
   SubmitReserveRequest,
   ValidationIssue,
-} from '../../core/api/api.models';
+} from '../../core/api/models';
 import { ClaimsApi } from '../../core/api/claims-api.service';
 import { ReservesApi } from '../../core/api/reserves-api.service';
 import { NotificationService } from '../../core/http/notification.service';

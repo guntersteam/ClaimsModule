@@ -1,54 +1,25 @@
 using ClaimsModule.API.Auth;
-using ClaimsModule.Application.Claims;
+using ClaimsModule.API.Contracts.Claims;
+using ClaimsModule.Application.Claims.Commands.AcknowledgeValidationIssue;
+using ClaimsModule.Application.Claims.Commands.AddClaimParty;
+using ClaimsModule.Application.Claims.Commands.AssignClaimHandler;
+using ClaimsModule.Application.Claims.Commands.ChangeClaimStatus;
+using ClaimsModule.Application.Claims.Commands.CreateClaim;
+using ClaimsModule.Application.Claims.Commands.GrantReserveLimitOverride;
+using ClaimsModule.Application.Claims.Commands.LinkClaimPolicy;
+using ClaimsModule.Application.Claims.Commands.RemoveClaimParty;
+using ClaimsModule.Application.Claims.Commands.UpdateClaimNotes;
+using ClaimsModule.Application.Claims.Commands.ValidateClaim;
+using ClaimsModule.Application.Claims.Dtos;
+using ClaimsModule.Application.Claims.Queries.GetClaimDetail;
+using ClaimsModule.Application.Claims.Queries.ListClaimAuditEntries;
+using ClaimsModule.Application.Claims.Queries.ListClaims;
 using ClaimsModule.Application.Common;
-using ClaimsModule.Domain.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClaimsModule.API.Controllers;
-
-public sealed record CreateClaimRequest(
-    Guid? PolicyId,
-    DateTimeOffset LossDate,
-    string LossDescription,
-    string? LossLocation,
-    string CauseOfLossCode,
-    decimal? EstimatedLossAmount,
-    string? PoliceReportNumber,
-    IReadOnlyList<CreateClaimPartyDto>? Parties,
-    IReadOnlyList<CreateClaimRiskObjectDto>? RiskObjects,
-    InitialReserveDto? InitialReserve,
-    string? Notes);
-
-public sealed record ChangeClaimStatusRequest(ClaimStatus TargetStatus, string? Reason, bool AcknowledgeOpenReserves = false);
-
-public sealed record AssignHandlerRequest(Guid HandlerId);
-
-public sealed record LinkPolicyRequest(Guid PolicyId);
-
-public sealed record UpdateNotesRequest(string? Notes);
-
-public sealed record AddPartyRequest(
-    PartyRole Role,
-    PartyType PartyType,
-    string? FirstName,
-    string? LastName,
-    string? CompanyName,
-    string? Email,
-    string? Phone,
-    string? Notes);
-
-public sealed record ListClaimsRequest(
-    [property: FromQuery(Name = "status")] ClaimStatus[]? Status,
-    DateTimeOffset? DateFrom,
-    DateTimeOffset? DateTo,
-    Guid? AssignedHandlerId,
-    string? CauseOfLossCode,
-    Guid? PolicyId,
-    string? Search,
-    int? Page,
-    int? PageSize);
 
 [ApiController]
 [Route("api/claims")]

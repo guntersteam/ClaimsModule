@@ -8,7 +8,7 @@ import {
   Policy,
   ReserveTransaction,
   UserRole,
-} from '../app/core/api/api.models';
+} from '../app/core/api/models';
 import { SessionStore } from '../app/core/auth/session.store';
 import { UserDirectory } from '../app/core/auth/user-directory.service';
 

@@ -8,7 +8,7 @@ import { AuthorityIndicatorComponent } from './components/authority-indicator.co
 import { StatusBadgeComponent } from './components/badge.component';
 import { applyServerErrors, minTrimmedLength, toDateOnly } from './forms';
 import { auditTone, humanize } from './labels';
-import { FileSizePipe } from './pipes';
+import { FileSizePipe } from './pipes/file-size.pipe';
 
 describe('labels and pipes', () => {
   it('humanizes enum values but keeps acronyms', () => {

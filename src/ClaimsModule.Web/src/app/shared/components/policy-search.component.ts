@@ -6,9 +6,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { catchError, debounceTime, distinctUntilChanged, filter, finalize, map, of, switchMap, tap } from 'rxjs';
-import { Policy } from '../../core/api/api.models';
+import { Policy } from '../../core/api/models';
 import { ReferenceDataApi } from '../../core/api/reference-data-api.service';
-import { HumanizePipe } from '../pipes';
+import { HumanizePipe } from '../pipes/humanize.pipe';
 
 const MIN_QUERY_LENGTH = 2;
 

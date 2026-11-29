@@ -6,13 +6,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ReserveTransaction } from '../../../core/api/api.models';
+import { ReserveTransaction } from '../../../core/api/models';
 import { PermissionsService, RESERVE_ACTIVE_STATUSES } from '../../../core/auth/permissions.service';
 import { BadgeComponent } from '../../../shared/components/badge.component';
 import { ConfirmDialogComponent, ConfirmDialogData, ConfirmDialogResult } from '../../../shared/components/confirm-dialog.component';
 import { StatePanelComponent } from '../../../shared/components/state-panel.component';
 import { approvalTone, postingTone } from '../../../shared/labels';
-import { HumanizePipe, UserNamePipe } from '../../../shared/pipes';
+import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
+import { UserNamePipe } from '../../../shared/pipes/user-name.pipe';
 import { ClaimDetailStore } from '../claim-detail.store';
 import { AddReservePanelComponent } from './add-reserve-panel.component';
 

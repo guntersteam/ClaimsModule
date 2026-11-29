@@ -2,17 +2,6 @@ using ClaimsModule.Domain.Common;
 
 namespace ClaimsModule.Domain.ReferenceData;
 
-public enum PerilCategory
-{
-    Property,
-    Auto,
-    Liability,
-    Weather,
-    Equipment,
-    Crime,
-    General,
-}
-
 public sealed class CauseOfLossCode : AggregateRoot
 {
     private CauseOfLossCode()
@@ -46,9 +35,4 @@ public sealed class CauseOfLossCode : AggregateRoot
 
         return new CauseOfLossCode(id, code.Trim().ToUpperInvariant(), name.Trim(), perilCategory, isActive, sortOrder);
     }
-}
-
-public interface ICauseOfLossCodeRepository
-{
-    Task<CauseOfLossCode?> GetByCodeAsync(string code, CancellationToken cancellationToken = default);
 }

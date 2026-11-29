@@ -58,7 +58,7 @@ src/ClaimsModule.Web/
   src/app/
     app.config.ts / app.routes.ts   router (component input binding), HttpClient + interceptors, date adapter, form-field defaults, page titles
     core/
-      api/        typed DTOs (api.models.ts), ApiError, one service per backend area, API_BASE_URL, idempotency keys
+      api/        typed DTOs (models/, one file per API area, re-exported by models/index.ts), ApiError, one service per backend area, API_BASE_URL, idempotency keys
       auth/       SessionStore, authInterceptor, authGuard, PermissionsService, UserDirectory
       http/       errorInterceptor, NotificationService (snackbars)
     shared/       badges, state panel, confirm dialog, copy button, authority indicator, party form, policy search, pipes, form helpers, labels
@@ -104,7 +104,7 @@ src/ClaimsModule.Web/
 - **Base URL.** `API_BASE_URL` comes from `environment.apiBaseUrl` (`/api`). Locally the dev proxy forwards it to
   the API; a separately hosted deployment (Azure Static Web Apps) points it at the App Service and lists its own
   origin in the API's `Cors:AllowedOrigins` (F-1).
-- **Models.** `api.models.ts` mirrors the Phase 3 DTOs: string enums, ISO dates, numbers for money.
+- **Models.** `core/api/models/*.models.ts` (claim, reserve, document, audit, reference data, auth, paging) mirror the Phase 3 DTOs: string enums, ISO dates, numbers for money.
 - **Backend changes made in this phase** (approved F-1/F-4, see §11): the CORS policy and the thresholds endpoint.
   No other contract changed.
 

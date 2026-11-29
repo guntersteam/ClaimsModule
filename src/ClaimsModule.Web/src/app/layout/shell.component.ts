@@ -9,11 +9,11 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, filter, map, of } from 'rxjs';
 import { AuthApi } from '../core/api/auth-api.service';
-import { MockUser } from '../core/api/api.models';
+import { MockUser } from '../core/api/models';
 import { SessionStore } from '../core/auth/session.store';
 import { UserDirectory } from '../core/auth/user-directory.service';
 import { NotificationService } from '../core/http/notification.service';
-import { HumanizePipe } from '../shared/pipes';
+import { HumanizePipe } from '../shared/pipes/humanize.pipe';
 
 @Component({
   selector: 'app-shell',

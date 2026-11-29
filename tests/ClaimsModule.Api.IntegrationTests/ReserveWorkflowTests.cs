@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
-using ClaimsModule.API.Controllers;
+using ClaimsModule.API.Contracts.Reserves;
 using ClaimsModule.Api.IntegrationTests.Infrastructure;
-using ClaimsModule.Application.Claims;
-using ClaimsModule.Application.Reserves;
+using ClaimsModule.Application.Reserves.Commands.SubmitReserveTransaction;
+using ClaimsModule.Application.Reserves.Dtos;
 using ClaimsModule.Domain.Auditing;
 using ClaimsModule.Domain.Reserves;
 using ClaimsModule.Infrastructure.BackgroundJobs;

@@ -12,31 +12,6 @@ using Microsoft.Extensions.Options;
 
 namespace ClaimsModule.API.Idempotency;
 
-public static class IdempotencyHeaders
-{
-    public const string Key = "Idempotency-Key";
-    public const string Replayed = "Idempotent-Replayed";
-    public const int MaxKeyLength = 200;
-
-    public static bool Applies(HttpRequest request) =>
-        (HttpMethods.IsPost(request.Method) || HttpMethods.IsPut(request.Method) || HttpMethods.IsPatch(request.Method) || HttpMethods.IsDelete(request.Method))
-        && request.Headers.ContainsKey(Key);
-}
-
-// Buffers the body of write requests that carry an Idempotency-Key, so the request hash can include it.
-public sealed class IdempotencyBufferingMiddleware(RequestDelegate next)
-{
-    public Task InvokeAsync(HttpContext context)
-    {
-        if (IdempotencyHeaders.Applies(context.Request))
-        {
-            context.Request.EnableBuffering();
-        }
-
-        return next(context);
-    }
-}
-
 // Lock, lookup, the command and the stored response share one transaction; a key in flight returns 409; only 2xx
 // and 4xx responses are stored; the request hash covers method + route + body.
 public sealed class IdempotencyFilter(

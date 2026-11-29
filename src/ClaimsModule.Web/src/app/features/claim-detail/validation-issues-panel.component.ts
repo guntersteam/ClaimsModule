@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { BadgeComponent } from '../../shared/components/badge.component';
-import { UserNamePipe } from '../../shared/pipes';
+import { UserNamePipe } from '../../shared/pipes/user-name.pipe';
 import { ClaimDetailStore } from './claim-detail.store';
 
 const noop = (): void => undefined;

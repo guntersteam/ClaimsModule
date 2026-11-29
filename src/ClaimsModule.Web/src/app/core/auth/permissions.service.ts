@@ -1,5 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { ClaimDetail, ClaimStatus, ReserveTransaction, UserRole } from '../api/api.models';
+import { ClaimDetail, ClaimStatus, ReserveTransaction, UserRole } from '../api/models';
 import { SessionStore } from './session.store';
 
 /** Claim statuses in which the claim is locked for everything except document uploads (Q-28). */

@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL, IDEMPOTENCY_KEY_HEADER } from './api-config';
-import { ClaimReserves, ReserveTransaction, ReserveTransactionResult, SubmitReserveRequest } from './api.models';
+import { ClaimReserves, ReserveTransaction, ReserveTransactionResult, SubmitReserveRequest } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ReservesApi {

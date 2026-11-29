@@ -5,9 +5,9 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { ASSET_TYPES, AssetType, RiskObjectInput } from '../../core/api/api.models';
+import { ASSET_TYPES, AssetType, RiskObjectInput } from '../../core/api/models';
 import { notBlank } from '../../shared/forms';
-import { HumanizePipe } from '../../shared/pipes';
+import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
 import { FNOL_LIMITS } from './fnol-model';
 
 @Component({

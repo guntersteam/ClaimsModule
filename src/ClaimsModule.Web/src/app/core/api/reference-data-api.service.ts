@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, Observable, shareReplay, throwError } from 'rxjs';
 import { API_BASE_URL } from './api-config';
-import { CauseOfLossCode, ClaimStatusInfo, DirectoryUser, Policy, ReserveAuthorityThresholds } from './api.models';
+import { CauseOfLossCode, ClaimStatusInfo, DirectoryUser, Policy, ReserveAuthorityThresholds } from './models';
 
 /** Static lists are cached for the session; a failed request is not cached, so the next subscriber retries. */
 @Injectable({ providedIn: 'root' })

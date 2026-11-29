@@ -25,7 +25,7 @@ import {
   RESERVE_COMPONENTS,
   ReserveComponentType,
   RiskObjectInput,
-} from '../../core/api/api.models';
+} from '../../core/api/models';
 import { ClaimsApi } from '../../core/api/claims-api.service';
 import { ReferenceDataApi } from '../../core/api/reference-data-api.service';
 import { NotificationService } from '../../core/http/notification.service';
@@ -35,7 +35,7 @@ import { ConfirmDialogComponent, ConfirmDialogData, ConfirmDialogResult } from '
 import { PartyFormComponent } from '../../shared/components/party-form.component';
 import { PolicySearchComponent } from '../../shared/components/policy-search.component';
 import { applyServerErrors, minTrimmedLength, notBlank } from '../../shared/forms';
-import { HumanizePipe } from '../../shared/pipes';
+import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
 import { buildCreateClaimRequest, combineLossDate, FNOL_LIMITS, inForceState, predictedWarnings, stepOfErrorKey } from './fnol-model';
 import { RiskObjectFormComponent } from './risk-object-form.component';
 

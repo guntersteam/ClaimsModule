@@ -4,12 +4,6 @@ using ClaimsModule.Domain.Shared;
 
 namespace ClaimsModule.Domain.Reserves.Services;
 
-public sealed record ReserveSubmission(
-    ReserveComponent Component,
-    bool IsNewComponent,
-    ReserveTransaction Transaction,
-    IReadOnlyList<ValidationFinding> Warnings);
-
 // Reserve operations whose rules span the Claim and all of its reserve components: claim status and linked policy
 // (BR-C-06, Q-16) and the $10M aggregate limit with Manager override (BR-R-05). Each operation records activity on
 // the claim so the claim's row version guards these rules against concurrent claim transitions (D-07).

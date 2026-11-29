@@ -3,12 +3,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
-import { MockUser } from '../../core/api/api.models';
+import { MockUser } from '../../core/api/models';
 import { AuthApi } from '../../core/api/auth-api.service';
 import { SessionStore } from '../../core/auth/session.store';
 import { BadgeComponent } from '../../shared/components/badge.component';
 import { StatePanelComponent } from '../../shared/components/state-panel.component';
-import { HumanizePipe } from '../../shared/pipes';
+import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
 
 @Component({
   selector: 'app-login-page',

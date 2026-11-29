@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ClaimStatus } from './api.models';
+import { ClaimStatus } from './models';
 
 export interface ApiProblem {
   type?: string;

@@ -2,7 +2,7 @@ import { HttpClient, HttpEvent } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from './api-config';
-import { ClaimDocument, UploadDocumentRequest } from './api.models';
+import { ClaimDocument, UploadDocumentRequest } from './models';
 
 /** Bytes are never proxied: downloads use the URL the API issues. */
 @Injectable({ providedIn: 'root' })

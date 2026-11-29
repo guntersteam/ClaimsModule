@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { DirectoryUser } from '../api/api.models';
+import { DirectoryUser } from '../api/models';
 import { ReferenceDataApi } from '../api/reference-data-api.service';
 
 /**

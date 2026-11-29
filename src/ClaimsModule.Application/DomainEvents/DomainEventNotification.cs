@@ -1,0 +1,7 @@
+using ClaimsModule.Domain.Common;
+using MediatR;
+
+namespace ClaimsModule.Application.DomainEvents;
+
+public sealed record DomainEventNotification<TEvent>(TEvent DomainEvent) : INotification
+    where TEvent : IDomainEvent;

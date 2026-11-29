@@ -1,6 +1,6 @@
 using System.Net;
 using ClaimsModule.Api.IntegrationTests.Infrastructure;
-using ClaimsModule.Application.Claims;
+using ClaimsModule.Application.Claims.Dtos;
 using ClaimsModule.Domain.Auditing;
 using ClaimsModule.Domain.Claims;
 

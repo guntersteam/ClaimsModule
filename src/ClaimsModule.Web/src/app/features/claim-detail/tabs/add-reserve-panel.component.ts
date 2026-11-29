@@ -11,11 +11,11 @@ import { MatSelectModule } from '@angular/material/select';
 import { startWith } from 'rxjs';
 import { newIdempotencyKey } from '../../../core/api/api-config';
 import { ApiError } from '../../../core/api/api-error';
-import { RESERVE_COMPONENTS, RESERVE_TRANSACTION_TYPES, ReserveComponentType, ReserveTransactionType, SubmitReserveRequest } from '../../../core/api/api.models';
+import { RESERVE_COMPONENTS, RESERVE_TRANSACTION_TYPES, ReserveComponentType, ReserveTransactionType, SubmitReserveRequest } from '../../../core/api/models';
 import { NotificationService } from '../../../core/http/notification.service';
 import { AuthorityIndicatorComponent } from '../../../shared/components/authority-indicator.component';
 import { applyServerErrors, notBlank } from '../../../shared/forms';
-import { HumanizePipe } from '../../../shared/pipes';
+import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
 import { reserveDelta } from '../claim-detail.logic';
 import { ClaimDetailStore } from '../claim-detail.store';
 

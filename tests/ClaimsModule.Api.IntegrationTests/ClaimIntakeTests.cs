@@ -2,7 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using ClaimsModule.Api.IntegrationTests.Infrastructure;
-using ClaimsModule.Application.Claims;
+using ClaimsModule.Application.Claims.Commands.CreateClaim;
+using ClaimsModule.Application.Claims.Dtos;
 using ClaimsModule.Application.Common;
 using ClaimsModule.Domain.Auditing;
 using ClaimsModule.Domain.Claims;
@@ -127,10 +128,10 @@ public sealed partial class ClaimIntakeTests(ApiFactory factory) : ApiTestBase(f
     [Fact]
     public async Task Reference_data_and_policy_search_are_served()
     {
-        var codes = await GetAsync<List<ClaimsModule.Application.ReferenceData.CauseOfLossCodeDto>>("/api/reference/cause-of-loss-codes?perilCategory=Auto");
-        var statuses = await GetAsync<List<ClaimsModule.Application.ReferenceData.ClaimStatusDto>>("/api/reference/claim-statuses");
-        var policies = await GetAsync<List<ClaimsModule.Application.ReferenceData.PolicyDto>>("/api/policies/search?q=Meridian");
-        var otherOrgPolicies = await GetAsync<List<ClaimsModule.Application.ReferenceData.PolicyDto>>("/api/policies/search?q=Meridian", ApiFactory.OtherOrganisationUser);
+        var codes = await GetAsync<List<ClaimsModule.Application.ReferenceData.Dtos.CauseOfLossCodeDto>>("/api/reference/cause-of-loss-codes?perilCategory=Auto");
+        var statuses = await GetAsync<List<ClaimsModule.Application.ReferenceData.Dtos.ClaimStatusDto>>("/api/reference/claim-statuses");
+        var policies = await GetAsync<List<ClaimsModule.Application.ReferenceData.Dtos.PolicyDto>>("/api/policies/search?q=Meridian");
+        var otherOrgPolicies = await GetAsync<List<ClaimsModule.Application.ReferenceData.Dtos.PolicyDto>>("/api/policies/search?q=Meridian", ApiFactory.OtherOrganisationUser);
 
         Assert.Equal(["COL-VEH-COL", "COL-VEH-COMP"], codes.Select(c => c.Code));
         Assert.Equal([ClaimStatus.Open], statuses.Single(s => s.Status == ClaimStatus.Draft).ValidNextStatuses);

@@ -1,6 +1,3 @@
-using System.Net.Http.Headers;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json.Serialization;
 using ClaimsModule.API.Auth;
 using ClaimsModule.API.Errors;
@@ -8,73 +5,10 @@ using ClaimsModule.API.ExecutionContext;
 using ClaimsModule.API.Idempotency;
 using ClaimsModule.Infrastructure.BackgroundJobs;
 using Hangfire;
-using Hangfire.Dashboard;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi.Models;
 
 namespace ClaimsModule.API.Hosting;
-
-public sealed class HangfireDashboardOptions
-{
-    public const string SectionName = "Hangfire";
-
-    public bool DashboardEnabled { get; init; }
-
-    public string? DashboardUsername { get; init; }
-
-    public string? DashboardPassword { get; init; }
-}
-
-public sealed class BasicAuthDashboardFilter(string username, string password) : IDashboardAuthorizationFilter
-{
-    public bool Authorize(DashboardContext context)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        var http = context.GetHttpContext();
-
-        if (AuthenticationHeaderValue.TryParse(http.Request.Headers.Authorization, out var header)
-            && string.Equals(header.Scheme, "Basic", StringComparison.OrdinalIgnoreCase)
-            && header.Parameter is { } parameter)
-        {
-            var credentials = Encoding.UTF8.GetString(Convert.FromBase64String(parameter)).Split(':', 2);
-            if (credentials.Length == 2 && FixedEquals(credentials[0], username) && FixedEquals(credentials[1], password))
-            {
-                return true;
-            }
-        }
-
-        http.Response.Headers.WWWAuthenticate = "Basic realm=\"Claims Hangfire\"";
-        return false;
-    }
-
-    private static bool FixedEquals(string a, string b) =>
-        CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(a), Encoding.UTF8.GetBytes(b));
-}
-
-public sealed class CorrelationIdMiddleware(RequestDelegate next, ILogger<CorrelationIdMiddleware> logger)
-{
-    public async Task InvokeAsync(HttpContext context)
-    {
-        var correlationId = context.RequestServices.GetRequiredService<HttpCorrelationContext>().CorrelationId;
-        context.Response.Headers[HttpCorrelationContext.HeaderName] = correlationId.ToString();
-
-        using (logger.BeginScope(new Dictionary<string, object> { ["CorrelationId"] = correlationId }))
-        {
-            await next(context);
-        }
-    }
-}
-
-public sealed class CorsSettings
-{
-    public const string SectionName = "Cors";
-    public const string PolicyName = "ClaimsSpa";
-
-    public string[] AllowedOrigins { get; init; } = [];
-
-    public string[] NormalisedOrigins() =>
-        AllowedOrigins.Where(o => !string.IsNullOrWhiteSpace(o)).Select(o => o.Trim().TrimEnd('/')).ToArray();
-}
 
 public static class ApiHosting
 {

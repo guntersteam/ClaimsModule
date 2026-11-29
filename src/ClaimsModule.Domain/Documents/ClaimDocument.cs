@@ -1,78 +1,10 @@
-using System.Collections.Frozen;
 using System.Globalization;
-using System.Text;
 using ClaimsModule.Domain.Claims;
-using ClaimsModule.Domain.Claims.Events;
 using ClaimsModule.Domain.Common;
+using ClaimsModule.Domain.Documents.Events;
 using ClaimsModule.Domain.Shared;
 
 namespace ClaimsModule.Domain.Documents;
-
-public enum DocumentType
-{
-    PoliceReport,
-    MedicalReport,
-    Invoice,
-    Other,
-}
-
-public sealed record ClaimDocumentUploaded(
-    Guid ClaimId,
-    Guid OrganisationId,
-    Guid? ActorUserId,
-    DateTimeOffset OccurredAt,
-    Guid DocumentId,
-    string DocumentName,
-    DocumentType DocumentType,
-    long FileSizeBytes) : ClaimDomainEvent(ClaimId, OrganisationId, ActorUserId, OccurredAt);
-
-public static class DocumentRules
-{
-    public const long MaxFileSizeBytes = 50L * 1024 * 1024;
-    public const int MaxFileNameLength = 255;
-    public const int MaxNotesLength = 500;
-    public const int MaxStorageProviderLength = 50;
-
-    public static FrozenSet<string> AllowedContentTypes { get; } = new[]
-    {
-        "application/pdf",
-        "image/jpeg",
-        "image/png",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "text/plain",
-        "text/csv",
-    }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
-}
-
-public static class FileNameSanitizer
-{
-    private static readonly FrozenSet<char> Forbidden = "<>:\"/\\|?*".ToFrozenSet();
-
-    public static string Sanitize(string? fileName)
-    {
-        var name = (fileName ?? string.Empty).Replace('\\', '/');
-        name = name[(name.LastIndexOf('/') + 1)..];
-
-        var builder = new StringBuilder(name.Length);
-        foreach (var c in name.Normalize(NormalizationForm.FormC))
-        {
-            if (!char.IsControl(c) && !Forbidden.Contains(c))
-            {
-                builder.Append(c);
-            }
-        }
-
-        var sanitized = builder.ToString().Replace("..", ".", StringComparison.Ordinal).Trim().TrimStart('.').Trim();
-        if (sanitized.Length > DocumentRules.MaxFileNameLength)
-        {
-            var extension = Path.GetExtension(sanitized);
-            sanitized = sanitized[..(DocumentRules.MaxFileNameLength - extension.Length)] + extension;
-        }
-
-        return sanitized.Length == 0 ? "document" : sanitized;
-    }
-}
 
 public sealed class ClaimDocument : AggregateRoot
 {
@@ -172,11 +104,4 @@ public sealed class ClaimDocument : AggregateRoot
         claim.RecordActivity();
         return document;
     }
-}
-
-public interface IClaimDocumentRepository
-{
-    Task<ClaimDocument?> GetByIdAsync(Guid documentId, CancellationToken cancellationToken = default);
-
-    void Add(ClaimDocument document);
 }

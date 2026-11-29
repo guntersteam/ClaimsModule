@@ -4,12 +4,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { Subscription } from 'rxjs';
-import { AuditEntry, PagedResult } from '../../../core/api/api.models';
+import { AuditEntry, PagedResult } from '../../../core/api/models';
 import { ClaimsApi } from '../../../core/api/claims-api.service';
 import { BadgeComponent } from '../../../shared/components/badge.component';
 import { StatePanelComponent } from '../../../shared/components/state-panel.component';
 import { auditTone } from '../../../shared/labels';
-import { UserNamePipe } from '../../../shared/pipes';
+import { UserNamePipe } from '../../../shared/pipes/user-name.pipe';
 import { ClaimDetailStore } from '../claim-detail.store';
 
 export type DetailTab = 'overview' | 'parties' | 'reserves' | 'documents' | 'audit';

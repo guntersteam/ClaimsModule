@@ -5,12 +5,13 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ClaimStatus, Policy } from '../../core/api/api.models';
+import { ClaimStatus, Policy } from '../../core/api/models';
 import { PermissionsService } from '../../core/auth/permissions.service';
 import { StatusBadgeComponent } from '../../shared/components/badge.component';
 import { CopyButtonComponent } from '../../shared/components/copy-button.component';
 import { claimStatusLabel } from '../../shared/labels';
-import { AssignHandlerDialogComponent, AssignHandlerDialogData, LinkPolicyDialogComponent, LinkPolicyDialogData } from './claim-dialogs.component';
+import { AssignHandlerDialogComponent, AssignHandlerDialogData } from './assign-handler-dialog.component';
+import { LinkPolicyDialogComponent, LinkPolicyDialogData } from './link-policy-dialog.component';
 import { ClaimDetailStore } from './claim-detail.store';
 import { TransitionDialogComponent, TransitionDialogData, TransitionDialogResult } from './transition-dialog.component';
 

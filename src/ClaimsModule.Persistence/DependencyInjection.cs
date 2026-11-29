@@ -1,6 +1,6 @@
 using ClaimsModule.Application.Abstractions;
-using ClaimsModule.Application.Claims;
-using ClaimsModule.Application.ReferenceData;
+using ClaimsModule.Application.Claims.Abstractions;
+using ClaimsModule.Application.ReferenceData.Abstractions;
 using ClaimsModule.Domain.Claims;
 using ClaimsModule.Domain.Documents;
 using ClaimsModule.Domain.Policies;

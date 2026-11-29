@@ -9,9 +9,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { debounceTime, distinctUntilChanged, map, merge } from 'rxjs';
-import { CLAIM_STATUSES, CauseOfLossCode, ClaimStatus, DirectoryUser } from '../../core/api/api.models';
+import { CLAIM_STATUSES, CauseOfLossCode, ClaimStatus, DirectoryUser } from '../../core/api/models';
 import { toDateOnly } from '../../shared/forms';
-import { HumanizePipe } from '../../shared/pipes';
+import { HumanizePipe } from '../../shared/pipes/humanize.pipe';
 import { ClaimsFilter, EMPTY_FILTER } from './claims-filter';
 
 @Component({

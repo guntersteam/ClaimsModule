@@ -5,12 +5,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ApiError } from '../../../core/api/api-error';
-import { Party, PartyInput } from '../../../core/api/api.models';
+import { Party, PartyInput } from '../../../core/api/models';
 import { PermissionsService } from '../../../core/auth/permissions.service';
 import { BadgeComponent } from '../../../shared/components/badge.component';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/components/confirm-dialog.component';
 import { PartyFormComponent } from '../../../shared/components/party-form.component';
-import { HumanizePipe } from '../../../shared/pipes';
+import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
 import { ClaimDetailStore } from '../claim-detail.store';
 
 const noop = (): void => undefined;

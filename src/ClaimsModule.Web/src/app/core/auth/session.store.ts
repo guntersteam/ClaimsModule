@@ -2,7 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { AuthApi } from '../api/auth-api.service';
-import { MockLoginResponse, MockUser } from '../api/api.models';
+import { MockLoginResponse, MockUser } from '../api/models';
 import { ReferenceDataApi } from '../api/reference-data-api.service';
 
 export interface Session {

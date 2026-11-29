@@ -15,7 +15,7 @@ import {
   Party,
   PartyInput,
   ValidationIssue,
-} from './api.models';
+} from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ClaimsApi {

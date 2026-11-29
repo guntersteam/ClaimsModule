@@ -2,11 +2,10 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using ClaimsModule.Api.IntegrationTests.Infrastructure;
-using ClaimsModule.Application.Claims;
+using ClaimsModule.Application.Documents.Dtos;
 using ClaimsModule.Domain.Auditing;
 using ClaimsModule.Domain.Documents;
 using ClaimsModule.Infrastructure.Storage;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ClaimsModule.Api.IntegrationTests;

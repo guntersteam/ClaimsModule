@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
-using ClaimsModule.API.Controllers;
+using ClaimsModule.API.Contracts.Claims;
 using ClaimsModule.Api.IntegrationTests.Infrastructure;
-using ClaimsModule.Application.Claims;
+using ClaimsModule.Application.Claims.Dtos;
 using ClaimsModule.Application.Common;
-using ClaimsModule.Application.ReferenceData;
+using ClaimsModule.Application.ReferenceData.Dtos;
 using ClaimsModule.Domain.Auditing;
 using ClaimsModule.Domain.Claims;
 

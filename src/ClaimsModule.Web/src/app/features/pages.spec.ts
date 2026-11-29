@@ -6,7 +6,7 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { sessionStub, userDirectoryStub, USERS } from '../../testing/test-data';
 import { API_BASE_URL } from '../core/api/api-config';
-import { ClaimSummary } from '../core/api/api.models';
+import { ClaimSummary } from '../core/api/models';
 import { SessionStore } from '../core/auth/session.store';
 import { errorInterceptor } from '../core/http/error.interceptor';
 import { NotificationService } from '../core/http/notification.service';

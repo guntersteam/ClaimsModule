@@ -1,5 +1,6 @@
 using ClaimsModule.Application.Abstractions;
 using ClaimsModule.Infrastructure.BackgroundJobs;
+using ClaimsModule.Infrastructure.GeneralLedger;
 using ClaimsModule.Infrastructure.Storage;
 using Hangfire;
 using Hangfire.SqlServer;

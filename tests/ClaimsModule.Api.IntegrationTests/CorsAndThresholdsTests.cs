@@ -1,8 +1,6 @@
 using System.Net;
 using ClaimsModule.Api.IntegrationTests.Infrastructure;
-using ClaimsModule.Application.ReferenceData;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
+using ClaimsModule.Application.ReferenceData.Dtos;
 
 namespace ClaimsModule.Api.IntegrationTests;
 

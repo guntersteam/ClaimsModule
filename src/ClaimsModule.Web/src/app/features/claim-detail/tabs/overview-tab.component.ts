@@ -13,7 +13,7 @@ import { MatIconModule } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
 import { PermissionsService } from "../../../core/auth/permissions.service";
 import { BadgeComponent } from "../../../shared/components/badge.component";
-import { HumanizePipe } from "../../../shared/pipes";
+import { HumanizePipe } from "../../../shared/pipes/humanize.pipe";
 import { ClaimDetailStore } from "../claim-detail.store";
 
 const noop = (): void => undefined;

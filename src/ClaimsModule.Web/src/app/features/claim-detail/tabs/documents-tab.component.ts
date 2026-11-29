@@ -4,11 +4,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
-import { ClaimDocument } from '../../../core/api/api.models';
+import { ClaimDocument } from '../../../core/api/models';
 import { DocumentsApi } from '../../../core/api/documents-api.service';
 import { NotificationService } from '../../../core/http/notification.service';
 import { StatePanelComponent } from '../../../shared/components/state-panel.component';
-import { FileSizePipe, HumanizePipe, UserNamePipe } from '../../../shared/pipes';
+import { FileSizePipe } from '../../../shared/pipes/file-size.pipe';
+import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
+import { UserNamePipe } from '../../../shared/pipes/user-name.pipe';
 import { ClaimDetailStore } from '../claim-detail.store';
 import { UploadDocumentDialogComponent, UploadDocumentDialogData } from './upload-document-dialog.component';
 

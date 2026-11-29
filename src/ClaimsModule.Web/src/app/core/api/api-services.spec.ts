@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, Observable } from 'rxjs';
 import { API_BASE_URL } from './api-config';
-import { CreateClaimRequest } from './api.models';
+import { CreateClaimRequest } from './models';
 import { AuthApi } from './auth-api.service';
 import { ClaimsApi } from './claims-api.service';
 import { DocumentsApi } from './documents-api.service';

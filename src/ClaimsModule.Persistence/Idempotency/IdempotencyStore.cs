@@ -1,6 +1,5 @@
 using System.Globalization;
 using ClaimsModule.Application.Abstractions;
-using ClaimsModule.Application.Claims;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClaimsModule.Persistence.Idempotency;

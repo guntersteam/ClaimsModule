@@ -5,6 +5,7 @@ using ClaimsModule.Domain.Auditing;
 using ClaimsModule.Domain.Claims;
 using ClaimsModule.Domain.Claims.Events;
 using ClaimsModule.Domain.Documents;
+using ClaimsModule.Domain.Documents.Events;
 using ClaimsModule.Domain.Reserves;
 using ClaimsModule.Domain.Reserves.Events;
 using MediatR;
@@ -213,25 +214,6 @@ public sealed class AuditTrailHandler(IAuditLogService auditLog) :
     {
         auditLog.Append(new AuditRecord(
             e.OrganisationId, e.ClaimId, eventType, description, oldValue, newValue, relatedEntityId, relatedEntityType, e.ActorUserId, e.OccurredAt));
-        return Task.CompletedTask;
-    }
-}
-
-// After commit, an approved (or retried) reserve change is handed to the GL posting job.
-public sealed class GlPostingTrigger(IGlPostingScheduler scheduler) :
-    INotificationHandler<CommittedDomainEventNotification<ReserveTransactionAutoApproved>>,
-    INotificationHandler<CommittedDomainEventNotification<ReserveTransactionApproved>>,
-    INotificationHandler<CommittedDomainEventNotification<ReserveTransactionPostingRetried>>
-{
-    public Task Handle(CommittedDomainEventNotification<ReserveTransactionAutoApproved> notification, CancellationToken cancellationToken) => Schedule(notification.DomainEvent);
-
-    public Task Handle(CommittedDomainEventNotification<ReserveTransactionApproved> notification, CancellationToken cancellationToken) => Schedule(notification.DomainEvent);
-
-    public Task Handle(CommittedDomainEventNotification<ReserveTransactionPostingRetried> notification, CancellationToken cancellationToken) => Schedule(notification.DomainEvent);
-
-    private Task Schedule(IGlPostingRequired e)
-    {
-        scheduler.SchedulePosting(new GlPostingRequest(e.OrganisationId, e.ReserveTransactionId, e.ClaimId, e.IdempotencyKey));
         return Task.CompletedTask;
     }
 }

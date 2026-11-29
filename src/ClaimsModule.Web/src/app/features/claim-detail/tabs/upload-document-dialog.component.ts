@@ -11,9 +11,10 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { Subscription } from 'rxjs';
 import { ApiError } from '../../../core/api/api-error';
-import { ClaimDocument, DOCUMENT_TYPES, DocumentType } from '../../../core/api/api.models';
+import { ClaimDocument, DOCUMENT_TYPES, DocumentType } from '../../../core/api/models';
 import { DocumentsApi } from '../../../core/api/documents-api.service';
-import { FileSizePipe, HumanizePipe } from '../../../shared/pipes';
+import { FileSizePipe } from '../../../shared/pipes/file-size.pipe';
+import { HumanizePipe } from '../../../shared/pipes/humanize.pipe';
 import { DOCUMENT_ACCEPT, documentProblem } from '../claim-detail.logic';
 
 export interface UploadDocumentDialogData {

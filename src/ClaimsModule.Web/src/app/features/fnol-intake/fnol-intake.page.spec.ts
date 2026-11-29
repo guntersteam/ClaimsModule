@@ -5,7 +5,7 @@ import { provideNativeDateAdapter } from '@angular/material/core';
 import { provideRouter, Router } from '@angular/router';
 import { closeAnimation, policy } from '../../../testing/test-data';
 import { API_BASE_URL } from '../../core/api/api-config';
-import { CreateClaimRequest } from '../../core/api/api.models';
+import { CreateClaimRequest } from '../../core/api/models';
 import { errorInterceptor } from '../../core/http/error.interceptor';
 import { NotificationService } from '../../core/http/notification.service';
 import { FnolIntakePage } from './fnol-intake.page';

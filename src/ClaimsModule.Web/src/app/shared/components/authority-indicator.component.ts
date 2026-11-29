@@ -2,7 +2,7 @@ import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
-import { ReserveAuthorityThresholds } from '../../core/api/api.models';
+import { ReserveAuthorityThresholds } from '../../core/api/models';
 import { ReferenceDataApi } from '../../core/api/reference-data-api.service';
 import { BadgeComponent } from './badge.component';
 import { Tone } from '../labels';

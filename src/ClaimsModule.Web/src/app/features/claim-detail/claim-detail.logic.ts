@@ -5,7 +5,7 @@ import {
   ReserveComponentType,
   ReserveTransactionType,
   ValidationIssue,
-} from '../../core/api/api.models';
+} from '../../core/api/models';
 
 /** Display-only checks. The API re-validates everything and its 422 `ruleCodes` are always shown (decision F-4). */
 export interface ChecklistItem {
