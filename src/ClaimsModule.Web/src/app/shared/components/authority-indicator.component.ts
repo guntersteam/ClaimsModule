@@ -70,7 +70,7 @@ export class AuthorityIndicatorComponent {
       return { tone: 'success', text: `✓ Auto-approved (≤ ${this.money(limits.autoApprovalLimit)})` };
     }
     if (amount <= limits.supervisorLimit) {
-      return { tone: 'warning', text: '⚠ Supervisor approval required' };
+      return { tone: 'warning', text: '⚠ Supervisor or Manager approval required' };
     }
     if (amount <= limits.managerLimit) {
       return { tone: 'warning', text: '⚠ Manager approval required' };

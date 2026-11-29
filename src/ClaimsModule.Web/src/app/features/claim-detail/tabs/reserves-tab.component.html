@@ -71,7 +71,7 @@
               <td mat-cell *matCellDef="let t">
                 <app-badge [tone]="approvalTone(t.approvalStatus)" [attr.data-testid]="'approval-' + t.reserveTransactionId">{{ t.approvalStatus | humanize }}</app-badge>
                 @if (t.approvalStatus === 'PendingApproval') {
-                  <div class="muted small">Needs {{ t.requiredAuthority }}</div>
+                  <div class="muted small">Needs {{ approverLabel(t.requiredAuthority) }}</div>
                 }
                 @if (t.rejectionReason) {
                   <div class="muted small">{{ t.rejectionReason }}</div>

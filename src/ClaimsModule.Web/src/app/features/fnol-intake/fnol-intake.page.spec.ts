@@ -159,6 +159,6 @@ describe('FnolIntakePage workflow ([S] §11.2)', () => {
       .expectOne('/api/reference/reserve-authority-thresholds')
       .flush({ autoApprovalLimit: 10_000, supervisorLimit: 100_000, managerLimit: 10_000_000, aggregateClaimLimit: 10_000_000 });
     await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('[data-testid="authority-indicator"]').textContent).toContain('Supervisor approval required');
+    expect(fixture.nativeElement.querySelector('[data-testid="authority-indicator"]').textContent).toContain('Supervisor or Manager approval required');
   });
 });

@@ -6,7 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ReserveTransaction } from '../../../core/api/models';
+import { AuthorityLevel, ReserveTransaction } from '../../../core/api/models';
 import { PermissionsService, RESERVE_ACTIVE_STATUSES } from '../../../core/auth/permissions.service';
 import { BadgeComponent } from '../../../shared/components/badge.component';
 import { ConfirmDialogComponent, ConfirmDialogData, ConfirmDialogResult } from '../../../shared/components/confirm-dialog.component';
@@ -91,6 +91,11 @@ export class ReservesTabComponent {
     }
     return null;
   });
+
+  /** RequiredAuthority is the minimum level; a Manager can also approve Supervisor-tier amounts. */
+  protected approverLabel(level: AuthorityLevel): string {
+    return level === 'Supervisor' ? 'Supervisor or Manager' : level;
+  }
 
   protected isBusy(action: string, transaction: ReserveTransaction): boolean {
     return this.store.busy() === `${action}:${transaction.reserveTransactionId}`;

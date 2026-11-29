@@ -85,7 +85,7 @@ describe('AuthorityIndicatorComponent', () => {
   });
 
   it('uses |delta| for decreases (Q-10)', async () => {
-    expect(await render(-50_000)).toBe('⚠ Supervisor approval required');
+    expect(await render(-50_000)).toBe('⚠ Supervisor or Manager approval required');
   });
 
   it('flags Manager authority above $100,000', async () => {

@@ -5,6 +5,7 @@
 
 .drawer {
   background: var(--mat-sys-surface);
+  width: min(420px, 100%);
 }
 
 .toolbar {
