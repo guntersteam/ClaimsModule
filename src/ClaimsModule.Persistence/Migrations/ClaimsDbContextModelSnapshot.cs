@@ -429,6 +429,11 @@ namespace ClaimsModule.Persistence.Migrations
                     b.Property<Guid>("OrganisationId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("StorageProvider")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasPrecision(7)
                         .HasColumnType("datetimeoffset(7)");

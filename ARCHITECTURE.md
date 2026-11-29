@@ -320,7 +320,7 @@ reference.
   - Reference data and policies: `ListCauseOfLossCodesQuery`, `ListClaimStatusesQuery`, `SearchPoliciesQuery`.
   - Supporting handlers: the audit-trail handler (domain events → audit entries) and the GL posting trigger.
 - **Infrastructure:**
-  - `AzureBlobStorageService` and `LocalFileSystemStorageService`, selected by `Storage:Provider`;
+  - `AzureBlobStorageService` and `LocalFileSystemStorageService` behind `IStorageServiceResolver`: new files go to `Storage:Provider`, reads go to the provider recorded on each document (`ClaimDocuments.StorageProvider`); the local download endpoint works whatever the write provider is;
   - Hangfire with `PostGLReserveChangeJob` (idempotent, `GL_POSTING_FAILED` after retries) and `SlaMonitoringJob` (every 15 minutes, 24-hour deduplication).
   - Package notes found while preparing these: pin `Azure.Storage.Blobs` 12.26.x to avoid .NET 10 transitive packages, and pin `Newtonsoft.Json` ≥ 13.0.1 for Hangfire.
 - **API:**

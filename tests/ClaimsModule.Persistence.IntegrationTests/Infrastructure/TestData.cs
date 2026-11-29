@@ -7,7 +7,6 @@ using ClaimsModule.Domain.Shared;
 
 namespace ClaimsModule.Persistence.IntegrationTests.Infrastructure;
 
-// Test aggregates are built through the domain factories and behaviour (decision DB-Q12 follow-up).
 internal static class TestData
 {
     public static readonly DateTimeOffset Now = new(2026, 6, 15, 12, 0, 0, TimeSpan.Zero);
@@ -40,7 +39,7 @@ internal static class TestData
         new ReservingService().Submit(claim, components, type, ReserveTransactionType.Add, amount, "Reserve change", submitter ?? Handler, Now);
 
     public static ClaimDocument Document(Claim claim) =>
-        ClaimDocument.Upload(claim, DocumentType.PoliceReport, "report.pdf", "application/pdf", 1024, null, Handler, Now);
+        ClaimDocument.Upload(claim, DocumentType.PoliceReport, "report.pdf", "application/pdf", 1024, null, "LocalFileSystem", Handler, Now);
 }
 
 // Creates states the domain forbids, only to prove that the database constraints reject them as a second line of defence.

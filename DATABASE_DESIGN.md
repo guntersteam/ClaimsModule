@@ -38,7 +38,7 @@ The diagram's `BaseTable` is this shared column set, applied as an EF convention
 | `ClaimRiskObjects` | Claim (child) | Damaged assets; at most one primary per claim. |
 | `ClaimReserveComponents` | **ReserveComponent** (root) | One row per claim and component type; `CurrentAmount` = Σ effective deltas; `RowVer`. |
 | `ReserveHistory` | ReserveComponent (child) | Append-only reserve transactions: signed delta, balances once effective, `RequiredAuthority`, approval and GL-posting workflow, idempotency key. |
-| `ClaimDocuments` | **ClaimDocument** (root) | Document metadata and `BlobPath`; the bytes live in blob storage. |
+| `ClaimDocuments` | **ClaimDocument** (root) | Document metadata, `BlobPath` and `StorageProvider` (which storage holds the bytes). |
 | `ClaimAuditLogs` | **AuditLogEntry** (Audit Trail) | Immutable business event log per claim, with a correlation id. |
 | `Policies` | **Policy** (Policy Administration, simulated) | Seeded policies: period, status, coverage types (JSON array). |
 | `CauseOfLossCodes` | **CauseOfLossCode** (Reference Data) | Seeded peril codes. Global, not tenant-scoped. |
@@ -170,6 +170,7 @@ Rows are only ever soft-deleted, so the cascades exist for completeness rather t
 |---|---|
 | `20261124165137_InitialSchema` | All 11 tables, keys, FKs, indexes and check constraints; the audit-log trigger; seed data ([S] §5.5–5.6: 5 policies for the seeded organisation, 10 cause-of-loss codes). |
 | `20261126184321_BackendApplication` | Phase 3, approved schema changes: `Claims.AssignedHandlerName nvarchar(255) NULL` (P3-7); table `IdempotencyRecords` (P3-3); `FK_LossEvents_Claims_ClaimId` CASCADE → NO ACTION (catches up with the configuration). |
+| `20261129002256_DocumentStorageProvider` | `ClaimDocuments.StorageProvider nvarchar(50) NOT NULL`: the storage each document was written to, so reads keep working after `Storage:Provider` changes. Existing rows get `LocalFileSystem`; rows already uploaded to Azure Blob must be set to `AzureBlob` by hand. |
 
 ```bash
 dotnet tool restore

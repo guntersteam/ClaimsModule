@@ -22,6 +22,7 @@ internal sealed class ClaimDocumentConfiguration : IEntityTypeConfiguration<Clai
         builder.Property(d => d.DocumentType).HasMaxLength(100).IsRequired();
         builder.Property(d => d.DocumentName).HasMaxLength(255).IsRequired();
         builder.Property(d => d.BlobPath).HasMaxLength(500).IsRequired();
+        builder.Property(d => d.StorageProvider).HasMaxLength(DocumentRules.MaxStorageProviderLength).IsRequired();
         builder.Property(d => d.ContentType).HasMaxLength(100).IsRequired();
         builder.Property(d => d.Notes).HasMaxLength(500);
         builder.HasOne<Claim>().WithMany().HasForeignKey(d => d.ClaimId).OnDelete(DeleteBehavior.NoAction);

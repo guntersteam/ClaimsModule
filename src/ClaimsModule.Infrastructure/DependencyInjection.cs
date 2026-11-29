@@ -5,7 +5,6 @@ using Hangfire;
 using Hangfire.SqlServer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 
 namespace ClaimsModule.Infrastructure;
 
@@ -24,10 +23,11 @@ public static class DependencyInjection
         services.Configure<StorageOptions>(configuration.GetSection(StorageOptions.SectionName));
         services.AddSingleton<LocalFileSystemStorageService>();
         services.AddSingleton<AzureBlobStorageService>();
-        services.AddSingleton<IStorageService>(sp =>
-            sp.GetRequiredService<IOptions<StorageOptions>>().Value.Provider == StorageProvider.AzureBlob
-                ? sp.GetRequiredService<AzureBlobStorageService>()
-                : sp.GetRequiredService<LocalFileSystemStorageService>());
+        services.AddKeyedSingleton<IStorageService>(
+            nameof(StorageProvider.LocalFileSystem), (sp, _) => sp.GetRequiredService<LocalFileSystemStorageService>());
+        services.AddKeyedSingleton<IStorageService>(
+            nameof(StorageProvider.AzureBlob), (sp, _) => sp.GetRequiredService<AzureBlobStorageService>());
+        services.AddSingleton<IStorageServiceResolver, StorageServiceResolver>();
 
         services.AddSingleton<IGeneralLedger, SimulatedGeneralLedger>();
         services.AddScoped<IGlPostingScheduler, HangfireGlPostingScheduler>();

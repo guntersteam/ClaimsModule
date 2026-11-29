@@ -152,9 +152,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<TimeProvider>(Clock);
             services.RemoveAll<IGeneralLedger>();
             services.AddSingleton<IGeneralLedger>(GeneralLedger);
+            // Later keyed registrations win: local storage is wrapped to inject failures, Azure Blob is in memory.
             services.AddSingleton<FlakyStorage>();
-            services.RemoveAll<IStorageService>();
-            services.AddSingleton<IStorageService>(sp => sp.GetRequiredService<FlakyStorage>());
+            services.AddSingleton<FakeBlobStorage>();
+            services.AddKeyedSingleton<IStorageService>(nameof(StorageProvider.LocalFileSystem), (sp, _) => sp.GetRequiredService<FlakyStorage>());
+            services.AddKeyedSingleton<IStorageService>(nameof(StorageProvider.AzureBlob), (sp, _) => sp.GetRequiredService<FakeBlobStorage>());
         });
     }
 }
@@ -189,7 +191,6 @@ public sealed class RecordingJobClient : IBackgroundJobClient
     public bool ChangeState(string jobId, IState state, string expectedState) => true;
 }
 
-// Stand-in for the external GL: records every call; can be told to fail, optionally after accepting the entry.
 public sealed class TestGeneralLedger : IGeneralLedger
 {
     private readonly ConcurrentQueue<string> _received = new();
@@ -220,6 +221,8 @@ public sealed class FlakyStorage(LocalFileSystemStorageService inner) : IStorage
 {
     private int _failures;
 
+    public string Provider => inner.Provider;
+
     public void FailNextUpload() => Interlocked.Exchange(ref _failures, 1);
 
     public Task<StoredFile> UploadAsync(string path, Stream content, string contentType, CancellationToken cancellationToken = default) =>
@@ -231,6 +234,35 @@ public sealed class FlakyStorage(LocalFileSystemStorageService inner) : IStorage
         inner.GetReadUrlAsync(path, timeToLive, cancellationToken);
 
     public Task DeleteAsync(string path, CancellationToken cancellationToken = default) => inner.DeleteAsync(path, cancellationToken);
+}
+
+// In-memory stand-in for Azure Blob storage; read URLs point at a fake host, as SAS URLs would.
+public sealed class FakeBlobStorage : IStorageService
+{
+    public const string Host = "fakeblob.test";
+
+    private readonly ConcurrentDictionary<string, byte[]> _blobs = new(StringComparer.Ordinal);
+
+    public string Provider => nameof(StorageProvider.AzureBlob);
+
+    public IReadOnlyCollection<string> Paths => [.. _blobs.Keys];
+
+    public async Task<StoredFile> UploadAsync(string path, Stream content, string contentType, CancellationToken cancellationToken = default)
+    {
+        using var buffer = new MemoryStream();
+        await content.CopyToAsync(buffer, cancellationToken);
+        _blobs[path] = buffer.ToArray();
+        return new StoredFile(path, buffer.Length);
+    }
+
+    public Task<Uri> GetReadUrlAsync(string path, TimeSpan timeToLive, CancellationToken cancellationToken = default) =>
+        Task.FromResult(new Uri($"https://{Host}/claim-documents/{path}?sig=test"));
+
+    public Task DeleteAsync(string path, CancellationToken cancellationToken = default)
+    {
+        _blobs.TryRemove(path, out _);
+        return Task.CompletedTask;
+    }
 }
 
 internal static class ReflectionExtensions

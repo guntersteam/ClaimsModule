@@ -1,5 +1,6 @@
 using ClaimsModule.API.Auth;
 using ClaimsModule.API.Hosting;
+using ClaimsModule.Application.Abstractions;
 using ClaimsModule.Application.Claims;
 using ClaimsModule.Application.Documents;
 using ClaimsModule.Application.Reserves;
@@ -10,7 +11,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
-using Microsoft.Extensions.Options;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ClaimsModule.API.Controllers;
 
@@ -90,19 +91,21 @@ public sealed class DocumentsController(ISender sender) : ControllerBase
 [ApiController]
 [Route(LocalFileSystemStorageService.DownloadRoute)]
 [AllowAnonymous]
-public sealed class LocalFilesController(IOptions<StorageOptions> options, LocalFileSystemStorageService storage) : ControllerBase
+// Served whatever Storage:Provider is, so documents written locally stay downloadable after a switch to Azure Blob.
+public sealed class LocalFilesController(IStorageServiceResolver storageResolver) : ControllerBase
 {
     private static readonly FileExtensionContentTypeProvider ContentTypes = new();
 
     [HttpGet]
     public IActionResult Download([FromQuery] string path, [FromQuery] long expires, [FromQuery] string signature)
     {
-        if (options.Value.Provider != StorageProvider.LocalFileSystem)
+        // Without a configured local provider (no signing key) the signature cannot be checked.
+        if (storageResolver.For(nameof(StorageProvider.LocalFileSystem)) is null)
         {
             return NotFound();
         }
 
-        var stream = storage.OpenRead(path, expires, signature);
+        var stream = HttpContext.RequestServices.GetRequiredService<LocalFileSystemStorageService>().OpenRead(path, expires, signature);
         if (stream is null)
         {
             return NotFound();

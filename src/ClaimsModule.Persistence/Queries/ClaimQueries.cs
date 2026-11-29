@@ -177,7 +177,8 @@ internal sealed class ClaimQueries(ClaimsDbContext context, IMapper mapper) : IC
         return documents
             .Select(d => new StoredDocument(
                 new DocumentDto(d.Id, d.DocumentType, d.DocumentName, d.ContentType, d.FileSizeBytes, d.UploadedAt, d.UploadedByUserId, d.Notes, null),
-                d.BlobPath))
+                d.BlobPath,
+                d.StorageProvider))
             .ToList();
     }
 

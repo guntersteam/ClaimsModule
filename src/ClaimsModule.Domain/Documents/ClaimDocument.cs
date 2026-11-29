@@ -31,6 +31,7 @@ public static class DocumentRules
     public const long MaxFileSizeBytes = 50L * 1024 * 1024;
     public const int MaxFileNameLength = 255;
     public const int MaxNotesLength = 500;
+    public const int MaxStorageProviderLength = 50;
 
     public static FrozenSet<string> AllowedContentTypes { get; } = new[]
     {
@@ -94,6 +95,10 @@ public sealed class ClaimDocument : AggregateRoot
 
     public string BlobPath { get; private set; } = string.Empty;
 
+    // The storage the bytes were written to (e.g. "LocalFileSystem", "AzureBlob"). Opaque to the domain: reads must go
+    // to this storage even after the configured write provider changes.
+    public string StorageProvider { get; private set; } = string.Empty;
+
     public string ContentType { get; private set; } = string.Empty;
 
     public long FileSizeBytes { get; private set; }
@@ -111,11 +116,14 @@ public sealed class ClaimDocument : AggregateRoot
         string? contentType,
         long fileSizeBytes,
         string? notes,
+        string storageProvider,
         Actor uploadedBy,
         DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(claim);
         ArgumentNullException.ThrowIfNull(uploadedBy);
+        ArgumentException.ThrowIfNullOrWhiteSpace(storageProvider);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(storageProvider.Length, DocumentRules.MaxStorageProviderLength, nameof(storageProvider));
 
         var errors = new List<DomainError>();
         if (!Enum.IsDefined(documentType))
@@ -151,6 +159,7 @@ public sealed class ClaimDocument : AggregateRoot
         document.DocumentType = documentType;
         document.DocumentName = safeName;
         document.BlobPath = string.Create(CultureInfo.InvariantCulture, $"{claim.OrganisationId}/{claim.Id}/{document.Id}/{safeName}");
+        document.StorageProvider = storageProvider;
         document.ContentType = contentType!.ToLowerInvariant();
         document.FileSizeBytes = fileSizeBytes;
         document.UploadedAt = now;

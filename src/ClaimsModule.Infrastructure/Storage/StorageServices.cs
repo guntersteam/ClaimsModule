@@ -61,6 +61,8 @@ public sealed class AzureBlobStorageService : IStorageService
         _timeProvider = timeProvider;
     }
 
+    public string Provider => nameof(StorageProvider.AzureBlob);
+
     public async Task<StoredFile> UploadAsync(string path, Stream content, string contentType, CancellationToken cancellationToken = default)
     {
         if (Interlocked.Exchange(ref _containerEnsured, 1) == 0)
@@ -112,6 +114,8 @@ public sealed class LocalFileSystemStorageService : IStorageService
         _signingKey = Encoding.UTF8.GetBytes(settings.SigningKey);
         _timeProvider = timeProvider;
     }
+
+    public string Provider => nameof(StorageProvider.LocalFileSystem);
 
     public async Task<StoredFile> UploadAsync(string path, Stream content, string contentType, CancellationToken cancellationToken = default)
     {

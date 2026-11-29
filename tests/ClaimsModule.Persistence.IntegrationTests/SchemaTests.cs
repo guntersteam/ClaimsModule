@@ -13,9 +13,10 @@ public class SchemaTests(DatabaseFixture db)
 
         Assert.Empty(await context.Database.GetPendingMigrationsAsync());
         var applied = (await context.Database.GetAppliedMigrationsAsync()).ToList();
-        Assert.Equal(2, applied.Count);
+        Assert.Equal(3, applied.Count);
         Assert.EndsWith("_InitialSchema", applied[0], StringComparison.Ordinal);
         Assert.EndsWith("_BackendApplication", applied[1], StringComparison.Ordinal);
+        Assert.EndsWith("_DocumentStorageProvider", applied[2], StringComparison.Ordinal);
     }
 
     [Theory]
@@ -57,6 +58,7 @@ public class SchemaTests(DatabaseFixture db)
     [InlineData("ClaimReserveComponents", "RowVer", false)]
     [InlineData("Claims", "UserCreated", false)]
     [InlineData("ClaimDocuments", "UploadedByUserId", false)]
+    [InlineData("ClaimDocuments", "StorageProvider", false)]
     [InlineData("ClaimAuditLogs", "CorrelationId", false)]
     [InlineData("ReserveHistory", "PreviousBalance", true)]
     [InlineData("ReserveHistory", "NewBalance", true)]

@@ -10,7 +10,6 @@ public interface IUnitOfWork
 
     Task<TResult> ExecuteInTransactionAsync<TResult>(Func<CancellationToken, Task<TResult>> operation, CancellationToken cancellationToken = default);
 
-    // Transaction-scoped exclusive lock on a named resource (SQL Server application lock). Released at commit/rollback.
     Task<bool> TryAcquireTransactionLockAsync(string resource, TimeSpan timeout, CancellationToken cancellationToken = default);
 }
 
@@ -90,6 +89,9 @@ public sealed record StoredFile(string Path, long SizeBytes);
 
 public interface IStorageService
 {
+    // Name stored with each document (ClaimDocuments.StorageProvider) so later reads go to the same storage.
+    string Provider { get; }
+
     Task<StoredFile> UploadAsync(string path, Stream content, string contentType, CancellationToken cancellationToken = default);
 
     Task<Uri> GetReadUrlAsync(string path, TimeSpan timeToLive, CancellationToken cancellationToken = default);
@@ -97,9 +99,19 @@ public interface IStorageService
     Task DeleteAsync(string path, CancellationToken cancellationToken = default);
 }
 
+// Writes go to the configured provider; reads go to the provider a document was written to, so switching
+// Storage:Provider does not orphan documents stored earlier.
+public interface IStorageServiceResolver
+{
+    // The provider new files are written to (Storage:Provider). Throws if it is not configured.
+    IStorageService Current { get; }
+
+    // The storage a document was written to, or null when that provider is unknown or not configured here.
+    IStorageService? For(string provider);
+}
+
 public sealed record DirectoryUser(Guid UserId, string DisplayName, UserRole Role, Guid OrganisationId);
 
-// Stand-in for a real user directory: backed by the configured mock users (decision P3-7).
 public interface IUserDirectory
 {
     Task<DirectoryUser?> FindAsync(Guid userId, CancellationToken cancellationToken = default);
@@ -109,7 +121,7 @@ public interface IUserDirectory
 
 public sealed record StoredResponse(string RequestHash, int StatusCode, string? ContentType, string? Body);
 
-// Idempotency-Key storage ([S] §10, decision P3-3). Lock + lookup + save run inside the request's transaction.
+// Lock + lookup + save run inside the request's transaction.
 public interface IIdempotencyStore
 {
     Task<bool> TryLockAsync(Guid organisationId, string key, CancellationToken cancellationToken = default);

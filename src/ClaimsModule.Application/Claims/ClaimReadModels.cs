@@ -106,7 +106,7 @@ public sealed record DocumentDto(
     string? Notes,
     Uri? DownloadUrl);
 
-public sealed record StoredDocument(DocumentDto Document, string BlobPath);
+public sealed record StoredDocument(DocumentDto Document, string BlobPath, string StorageProvider);
 
 public sealed record AuditEntryDto(
     Guid AuditLogId,

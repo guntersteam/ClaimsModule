@@ -14,7 +14,6 @@ public static class DocumentAccess
     public static readonly TimeSpan ReadUrlLifetime = TimeSpan.FromHours(1);
 }
 
-// [S] §13, BR-D-01..03, POST /api/claims/{id}/documents.
 public sealed record UploadClaimDocumentCommand(
     Guid ClaimId,
     DocumentType DocumentType,
@@ -47,7 +46,7 @@ public sealed class UploadClaimDocumentCommandHandler(
     TimeProvider timeProvider,
     IClaimRepository claims,
     IClaimDocumentRepository documents,
-    IStorageService storage,
+    IStorageServiceResolver storageResolver,
     IUnitOfWork unitOfWork,
     ILogger<UploadClaimDocumentCommandHandler> logger) : ICommandHandler<UploadClaimDocumentCommand, DocumentDto>
 {
@@ -56,8 +55,11 @@ public sealed class UploadClaimDocumentCommandHandler(
         var actor = currentUser.RequireActor();
         var claim = await claims.GetByIdAsync(command.ClaimId, cancellationToken) ?? throw new NotFoundException(nameof(Claim), command.ClaimId);
 
+        // New files go to the configured provider, which is recorded on the document for later reads.
+        var storage = storageResolver.Current;
         var document = ClaimDocument.Upload(
-            claim, command.DocumentType, command.FileName, command.ContentType, command.FileSizeBytes, command.Notes, actor, timeProvider.GetUtcNow());
+            claim, command.DocumentType, command.FileName, command.ContentType, command.FileSizeBytes, command.Notes,
+            storage.Provider, actor, timeProvider.GetUtcNow());
         documents.Add(document);
 
         // The blob is written before the database commit; if the commit fails the blob is removed again.
@@ -68,7 +70,7 @@ public sealed class UploadClaimDocumentCommandHandler(
         }
         catch
         {
-            await TryDeleteOrphanAsync(document.BlobPath);
+            await TryDeleteOrphanAsync(storage, document.BlobPath);
             throw;
         }
 
@@ -78,7 +80,7 @@ public sealed class UploadClaimDocumentCommandHandler(
             document.UploadedAt, document.UploadedByUserId, document.Notes, url);
     }
 
-    private async Task TryDeleteOrphanAsync(string path)
+    private async Task TryDeleteOrphanAsync(IStorageService storage, string path)
     {
         try
         {
@@ -91,10 +93,12 @@ public sealed class UploadClaimDocumentCommandHandler(
     }
 }
 
-// [S] §10.1 GET /api/claims/{id}/documents with 1-hour read URLs (BR-D-02).
 public sealed record ListClaimDocumentsQuery(Guid ClaimId) : IQuery<IReadOnlyList<DocumentDto>>;
 
-public sealed class ListClaimDocumentsQueryHandler(IClaimQueries queries, IStorageService storage)
+public sealed class ListClaimDocumentsQueryHandler(
+    IClaimQueries queries,
+    IStorageServiceResolver storageResolver,
+    ILogger<ListClaimDocumentsQueryHandler> logger)
     : IQueryHandler<ListClaimDocumentsQuery, IReadOnlyList<DocumentDto>>
 {
     public async Task<IReadOnlyList<DocumentDto>> Handle(ListClaimDocumentsQuery query, CancellationToken cancellationToken)
@@ -108,6 +112,19 @@ public sealed class ListClaimDocumentsQueryHandler(IClaimQueries queries, IStora
         var result = new List<DocumentDto>(documents.Count);
         foreach (var stored in documents)
         {
+            // Read from the storage the document was written to, not from the currently configured one. If that storage
+            // is not configured here, the document is still listed, without a download link.
+            var storage = storageResolver.For(stored.StorageProvider);
+            if (storage is null)
+            {
+                logger.LogWarning(
+                    "Document {DocumentId} is stored in {StorageProvider}, which is not available; listing it without a download URL.",
+                    stored.Document.DocumentId,
+                    stored.StorageProvider);
+                result.Add(stored.Document);
+                continue;
+            }
+
             var url = await storage.GetReadUrlAsync(stored.BlobPath, DocumentAccess.ReadUrlLifetime, cancellationToken);
             result.Add(stored.Document with { DownloadUrl = url });
         }
