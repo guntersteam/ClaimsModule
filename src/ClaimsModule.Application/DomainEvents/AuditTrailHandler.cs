@@ -11,7 +11,7 @@ using MediatR;
 
 namespace ClaimsModule.Application.DomainEvents;
 
-// BR-A-02 / [S] §14.1: one audit entry per domain event, written before commit so it is atomic with the change.
+// One audit entry per domain event, written before commit so it is atomic with the change (BR-A-02).
 public sealed class AuditTrailHandler(IAuditLogService auditLog) :
     INotificationHandler<DomainEventNotification<ClaimCreated>>,
     INotificationHandler<DomainEventNotification<ClaimStatusChanged>>,
@@ -217,7 +217,7 @@ public sealed class AuditTrailHandler(IAuditLogService auditLog) :
     }
 }
 
-// [S] §6.5 / §12.1: after commit, an approved (or retried) reserve change is handed to the GL posting job.
+// After commit, an approved (or retried) reserve change is handed to the GL posting job.
 public sealed class GlPostingTrigger(IGlPostingScheduler scheduler) :
     INotificationHandler<CommittedDomainEventNotification<ReserveTransactionAutoApproved>>,
     INotificationHandler<CommittedDomainEventNotification<ReserveTransactionApproved>>,

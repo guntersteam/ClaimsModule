@@ -12,10 +12,6 @@ import { HumanizePipe } from '../pipes';
 
 const MIN_QUERY_LENGTH = 2;
 
-/**
- * Policy typeahead ([S] §11.2 step 1): as the user types a policy number or client name, matching policies from
- * GET /api/policies/search are offered. Stale responses are dropped (switchMap).
- */
 @Component({
   selector: 'app-policy-search',
   changeDetection: ChangeDetectionStrategy.OnPush,

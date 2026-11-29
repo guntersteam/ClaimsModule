@@ -1,8 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 
-// [S] §11.4: one lazily loaded chunk per feature (ClaimsList, ClaimDetail, FnolIntake). With standalone Angular the
-// feature "module" is a lazily loaded routes file; there are no NgModules.
+// One lazily loaded routes file per feature ([S] §11.4): standalone Angular has no NgModules.
 export const routes: Routes = [
   {
     path: 'login',

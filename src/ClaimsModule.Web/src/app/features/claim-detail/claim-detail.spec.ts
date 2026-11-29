@@ -35,7 +35,6 @@ function configure(user: MockUser, extra: unknown[] = []) {
   return { session, http: TestBed.inject(HttpTestingController), store: TestBed.inject(ClaimDetailStore) };
 }
 
-/** Loads the claim into the real store through the (mocked) API. */
 function load(http: HttpTestingController, store: ClaimDetailStore, detail: ClaimDetail, data: ClaimReserves) {
   store.load(detail.claimId);
   http.expectOne(`/api/claims/${detail.claimId}`).flush(detail);

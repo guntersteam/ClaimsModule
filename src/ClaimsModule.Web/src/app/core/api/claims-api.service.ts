@@ -17,7 +17,6 @@ import {
   ValidationIssue,
 } from './api.models';
 
-/** /api/claims — [S] §10.1 plus the Phase 3 additions (P3-4). */
 @Injectable({ providedIn: 'root' })
 export class ClaimsApi {
   private readonly http = inject(HttpClient);

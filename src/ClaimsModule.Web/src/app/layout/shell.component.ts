@@ -15,7 +15,6 @@ import { UserDirectory } from '../core/auth/user-directory.service';
 import { NotificationService } from '../core/http/notification.service';
 import { HumanizePipe } from '../shared/pipes';
 
-/** Authenticated layout ([S] §11.4): top app bar with navigation, signed-in user and role, and the role switcher. */
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,7 +63,7 @@ export class ShellComponent {
     });
   }
 
-  /** Role switcher for testing ([S] §11.4): signs in as another seeded user and stays on the current page. */
+  /** Signs in as another seeded user and stays on the current page. */
   protected switchTo(user: MockUser): void {
     this.switching.set(true);
     this.session.login(user.username).subscribe({

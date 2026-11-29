@@ -15,10 +15,7 @@ import { UploadDocumentDialogComponent, UploadDocumentDialogData } from './uploa
 /** Read URLs live for 1 hour ([S] §13); re-fetch the list before a download once they are older than this. */
 const URL_REFRESH_AFTER_MS = 50 * 60 * 1000;
 
-/**
- * [S] §11.3 tab 4: uploaded documents (name, type, date, uploader, size). Download opens the API-issued read URL
- * (SAS, or the signed local URL) in a new tab — bytes never go through the app. Upload opens the upload dialog.
- */
+/** Downloads open the API-issued read URL (SAS or signed local URL) in a new tab; bytes never go through the app. */
 @Component({
   selector: 'app-documents-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -164,7 +161,7 @@ export class DocumentsTabComponent {
       });
   }
 
-  /** Opens the read URL in a new tab; refreshes the URL first if it may have expired (gap G-4). */
+  /** Refreshes the read URL first if it may have expired (gap G-4). */
   protected download(document: ClaimDocument): void {
     if (Date.now() - this.loadedAt < URL_REFRESH_AFTER_MS && document.downloadUrl) {
       window.open(document.downloadUrl, '_blank', 'noopener');

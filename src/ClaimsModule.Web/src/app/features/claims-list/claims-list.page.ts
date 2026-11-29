@@ -20,7 +20,6 @@ import { ClaimsFilter, isFiltered, PAGE_SIZE_OPTIONS, parseFilter, toApiQuery, t
 
 type ListState = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; result: PagedResult<ClaimSummary> };
 
-/** [S] §11.1 Claims List (dashboard): paginated, filterable; rows open the claim; "Log New Claim" starts FNOL. */
 @Component({
   selector: 'app-claims-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,

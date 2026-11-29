@@ -16,7 +16,6 @@ export interface ChecklistItem {
   blocking: boolean;
 }
 
-/** [S] §4.3 closure conditions CC-01..CC-04, derived from the loaded claim and reserves. */
 export function closureChecklist(claim: ClaimDetail, reserves: ClaimReserves | null): ChecklistItem[] {
   const pending = (reserves?.transactions ?? []).some((t) => t.approvalStatus === 'PendingApproval');
   const critical = claim.validationIssues.some((i) => i.severity === 'Critical');
@@ -35,12 +34,11 @@ export function closureChecklist(claim: ClaimDetail, reserves: ClaimReserves | n
   ];
 }
 
-/** BR-C-02 warnings that must be acknowledged before Draft → Open (decision "Acknowledge", P3-4). */
+/** BR-C-02 warnings that must be acknowledged before Draft → Open. */
 export function unacknowledgedBlockingWarnings(claim: ClaimDetail): ValidationIssue[] {
   return claim.validationIssues.filter((i) => i.severity === 'Warning' && i.ruleCode === 'BR-C-02' && !i.isAcknowledged);
 }
 
-/** Draft → Open preconditions ([S] §4.2, BR-ST-02, BR-C-02 acknowledgement). */
 export function openChecklist(claim: ClaimDetail): ChecklistItem[] {
   return [
     {
@@ -54,7 +52,6 @@ export function openChecklist(claim: ClaimDetail): ChecklistItem[] {
   ];
 }
 
-/** Transitions that need a free-text reason (Q-07: close, withdraw, reopen). */
 export function requiresReason(target: ClaimStatus): boolean {
   return target === 'Closed' || target === 'Withdrawn' || target === 'Reopened';
 }
@@ -86,7 +83,6 @@ export function reserveDelta(
   }
 }
 
-/** [S] §13 MIME allowlist and the 50 MB limit, checked before uploading (the API checks again). */
 export const DOCUMENT_ALLOWED_TYPES: readonly string[] = [
   'application/pdf',
   'image/jpeg',

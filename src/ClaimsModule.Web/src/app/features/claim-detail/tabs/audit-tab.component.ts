@@ -30,7 +30,6 @@ export function relatedTab(entry: AuditEntry): DetailTab | null {
 
 const PAGE_SIZE = 20;
 
-/** [S] §11.3 tab 5: reverse-chronological, paginated, read-only audit events with a link to the related entity. */
 @Component({
   selector: 'app-audit-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,

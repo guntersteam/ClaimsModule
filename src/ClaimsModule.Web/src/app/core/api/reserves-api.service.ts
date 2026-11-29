@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { API_BASE_URL, IDEMPOTENCY_KEY_HEADER } from './api-config';
 import { ClaimReserves, ReserveTransaction, ReserveTransactionResult, SubmitReserveRequest } from './api.models';
 
-/** /api/claims/{id}/reserves — [S] §10.2, GL retry (P3-5). */
 @Injectable({ providedIn: 'root' })
 export class ReservesApi {
   private readonly http = inject(HttpClient);

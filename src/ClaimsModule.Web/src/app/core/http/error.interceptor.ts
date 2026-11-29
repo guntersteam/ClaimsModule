@@ -8,8 +8,8 @@ import { NotificationService, NotificationSeverity } from './notification.servic
 export const SUPPRESS_ERROR_NOTIFICATION = new HttpContextToken<boolean>(() => false);
 
 /**
- * [S] §11.4: every API error is caught at the service layer and shown as a snackbar with an appropriate severity.
- * Callers receive a typed ApiError so forms can also show field errors inline. 401 is handled by the auth interceptor.
+ * Shows every API error as a snackbar and rethrows it as a typed ApiError, so forms can also show field errors
+ * inline. 401 is left to the auth interceptor.
  */
 export const errorInterceptor: HttpInterceptorFn = (request, next) => {
   const notifications = inject(NotificationService);

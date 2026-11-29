@@ -23,7 +23,6 @@ export interface UploadDocumentDialogData {
 /** Document limit for notes (DocumentRules.MaxNotesLength). */
 const MAX_NOTES = 500;
 
-/** [S] §11.3 tab 4 upload: file picker, document type, notes; multipart upload with a progress indicator. */
 @Component({
   selector: 'app-upload-document-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,

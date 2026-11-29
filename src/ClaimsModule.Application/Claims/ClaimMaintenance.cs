@@ -9,7 +9,6 @@ using MediatR;
 
 namespace ClaimsModule.Application.Claims;
 
-// [S] §10.1 POST /api/claims/{id}/parties, BR-P-02.
 public sealed record AddClaimPartyCommand(
     Guid ClaimId,
     PartyRole Role,
@@ -54,7 +53,6 @@ public sealed class AddClaimPartyCommandHandler(
     }
 }
 
-// [S] §10.1 DELETE /api/claims/{id}/parties/{partyId}: soft remove, 422 for the last Claimant (BR-P-01).
 public sealed record RemoveClaimPartyCommand(Guid ClaimId, Guid PartyId) : ICommand<Unit>;
 
 public sealed class RemoveClaimPartyCommandHandler(
@@ -74,7 +72,6 @@ public sealed class RemoveClaimPartyCommandHandler(
     }
 }
 
-// [S] §4.1 "handler set" (decision P3-4): Supervisor/Manager assign a user from the user directory.
 public sealed record AssignClaimHandlerCommand(Guid ClaimId, Guid HandlerId) : ICommand<ClaimStatusResult>;
 
 public sealed class AssignClaimHandlerCommandHandler(
@@ -102,7 +99,6 @@ public sealed class AssignClaimHandlerCommandHandler(
     }
 }
 
-// BR-C-06 resolution after intake (decision P3-4): link or relink, then re-run validation.
 public sealed record LinkClaimPolicyCommand(Guid ClaimId, Guid PolicyId) : ICommand<IReadOnlyList<ValidationIssueDto>>;
 
 public sealed class LinkClaimPolicyCommandHandler(
@@ -128,7 +124,6 @@ public sealed class LinkClaimPolicyCommandHandler(
     }
 }
 
-// [S] §11.3 "Claim notes field (editable)" (decision P3-4).
 public sealed record UpdateClaimNotesCommand(Guid ClaimId, string? Notes) : ICommand<Unit>;
 
 public sealed class UpdateClaimNotesCommandHandler(
@@ -148,7 +143,6 @@ public sealed class UpdateClaimNotesCommandHandler(
     }
 }
 
-// BR-R-05 / [S] §3: a Manager sets the aggregate reserve-limit override on the claim (decision P3-4).
 public sealed record GrantReserveLimitOverrideCommand(Guid ClaimId) : ICommand<Unit>;
 
 public sealed class GrantReserveLimitOverrideCommandHandler(

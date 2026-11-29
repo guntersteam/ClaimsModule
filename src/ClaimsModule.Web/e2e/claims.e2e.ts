@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { addReserve, changeStatus, createClaim, openTab, POLICIES, signIn, switchUser, USERS } from './support';
 
-// Decision F-3 scenarios, against the real API and database.
-
 test('sign in shows the user and role; the role switcher changes the signed-in user', async ({ page }) => {
   await signIn(page, USERS.handler);
   await expect(page.getByTestId('current-role')).toHaveText('Handler');
@@ -58,17 +56,14 @@ test('reserve > $10k: no self-approval; approved by a supervisor; GL posting rea
 
   const transactionId = await addReserve(page, 25_000, 'Initial indemnity estimate');
   await expect(page.getByTestId(`approval-${transactionId}`)).toHaveText('Pending approval');
-  // The submitter (a handler) can retract but never sees Approve/Reject.
   await expect(page.getByTestId(`retract-${transactionId}`)).toBeVisible();
   await expect(page.getByTestId(`approve-${transactionId}`)).toHaveCount(0);
 
-  // Self-approval check with a supervisor as the submitter.
   await switchUser(page, USERS.supervisor);
   const ownTransaction = await addReserve(page, 30_000, 'Supervisor expense estimate');
   await expect(page.getByTestId(`approve-${ownTransaction}`)).toHaveCount(0);
   await expect(page.getByTestId(`retract-${ownTransaction}`)).toBeVisible();
 
-  // The supervisor approves the handler's transaction.
   await expect(page.getByTestId(`approve-${transactionId}`)).toBeEnabled();
   await page.getByTestId(`approve-${transactionId}`).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click();

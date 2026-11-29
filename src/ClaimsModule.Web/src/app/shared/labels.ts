@@ -41,7 +41,6 @@ export function postingTone(status: PostingStatus): Tone {
   }
 }
 
-/** Audit event badge tones: failures and breaches stand out, everything else is informational. */
 export function auditTone(eventType: string): Tone {
   if (eventType.includes('FAILED') || eventType.includes('REJECTED') || eventType === 'SLA_BREACH_DETECTED') {
     return 'danger';

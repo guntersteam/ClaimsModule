@@ -23,10 +23,7 @@ const noop = (): void => undefined;
 
 export type DetailLoadState = 'loading' | 'ready' | 'not-found' | 'error';
 
-/**
- * Route-scoped state of one claim: the detail and its reserves, reloaded together after every successful change.
- * Reloads go through switchMap, so a slower, older response never overwrites newer data.
- */
+/** Reloads go through switchMap, so a slower, older response never overwrites newer data. */
 @Injectable()
 export class ClaimDetailStore {
   private readonly claimsApi = inject(ClaimsApi);
@@ -88,8 +85,6 @@ export class ClaimDetailStore {
     }
   }
 
-  // ---- Claim changes (each reloads the claim on success) ----
-
   changeStatus(request: ChangeStatusRequest): Observable<ClaimStatusResult> {
     return this.perform('status', this.claimsApi.changeStatus(this.id(), request), `Status changed to ${humanize(request.targetStatus)}.`);
   }
@@ -127,8 +122,6 @@ export class ClaimDetailStore {
     return this.perform(`remove-party:${partyId}`, this.claimsApi.removeParty(this.id(), partyId), 'Party removed.');
   }
 
-  // ---- Reserve changes ----
-
   submitReserve(request: SubmitReserveRequest, idempotencyKey: string): Observable<ReserveTransactionResult> {
     return this.perform('submit-reserve', this.reservesApi.submit(this.id(), request, idempotencyKey));
   }
@@ -162,10 +155,7 @@ export class ClaimDetailStore {
     return id;
   }
 
-  /**
-   * Runs one change against the API: ignores double submits while another change is in flight, reports success,
-   * and reloads the claim afterwards. A 409 (concurrent change) also reloads, so the user sees the current state.
-   */
+  /** Ignores double submits while a change is in flight; reloads the claim afterwards, also after a 409 (concurrent change). */
   perform<T>(key: string, request: Observable<T>, successMessage?: string): Observable<T> {
     if (this.busy()) {
       return EMPTY;

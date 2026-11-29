@@ -10,7 +10,6 @@ import { BadgeComponent } from '../../shared/components/badge.component';
 import { StatePanelComponent } from '../../shared/components/state-panel.component';
 import { HumanizePipe } from '../../shared/pipes';
 
-/** Mock sign-in ([S] §11.4, [T] §3.7.4, Q-33): pick one of the seeded users; the API issues a real JWT. */
 @Component({
   selector: 'app-login-page',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -36,8 +36,8 @@ public static class RecurringJobIds
     public const string IdempotencyPurge = "idempotency-purge";
 }
 
-// [S] §6.5 / §12.1 PostGLReserveChangeJob. All business work happens in the idempotent command; the job only sets up
-// the tenant/correlation context and turns "retries exhausted" into PostingStatus = Failed.
+// All business work happens in the idempotent command; the job only sets up the tenant/correlation context and
+// turns "retries exhausted" into PostingStatus = Failed.
 public sealed class PostGlReserveChangeJob(
     JobExecutionContext jobContext,
     ISender sender,
@@ -77,7 +77,6 @@ public sealed class PostGlReserveChangeJob(
     private static bool IsFinalAttempt(PerformContext? performContext) =>
         (performContext?.GetJobParameter<int>("RetryCount") ?? 0) >= MaxRetryAttempts;
 
-    // A fresh scope: the failed attempt's DbContext may hold a broken unit of work.
     private async Task MarkFailedAsync(Guid organisationId, Guid correlationId, Guid transactionId, Guid claimId, string key, string? jobId, string reason)
     {
         await using var failureScope = scopeFactory.CreateAsyncScope();
@@ -87,7 +86,6 @@ public sealed class PostGlReserveChangeJob(
     }
 }
 
-// [S] §12.2 SLA monitoring for one organisation (decision P3-1).
 public sealed class SlaMonitoringJob(JobExecutionContext jobContext, ISender sender, ILogger<SlaMonitoringJob> logger)
 {
     [DisableConcurrentExecution(timeoutInSeconds: 300)]
@@ -101,7 +99,6 @@ public sealed class SlaMonitoringJob(JobExecutionContext jobContext, ISender sen
     }
 }
 
-// Decision P3-2: re-enqueue effective postings that are still Pending after the threshold.
 public sealed class GlPostingRecoveryJob(JobExecutionContext jobContext, ISender sender, IOptions<BackgroundJobOptions> options)
 {
     [DisableConcurrentExecution(timeoutInSeconds: 300)]
@@ -114,7 +111,6 @@ public sealed class GlPostingRecoveryJob(JobExecutionContext jobContext, ISender
     }
 }
 
-// Decision P3-3: purge Idempotency-Key records older than the retention period.
 public sealed class IdempotencyPurgeJob(JobExecutionContext jobContext, ISender sender, IOptions<BackgroundJobOptions> options, ILogger<IdempotencyPurgeJob> logger)
 {
     [AutomaticRetry(Attempts = 3)]
@@ -127,7 +123,6 @@ public sealed class IdempotencyPurgeJob(JobExecutionContext jobContext, ISender 
     }
 }
 
-// Recurring entry points: enqueue one tenant-scoped job per organisation (decision P3-1).
 public sealed class TenantFanOutJob(IOrganisationQueries organisations, IBackgroundJobClient jobs, ILogger<TenantFanOutJob> logger)
 {
     [AutomaticRetry(Attempts = 3)]

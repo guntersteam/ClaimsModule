@@ -11,7 +11,6 @@ export interface ConfirmDialogData {
   details?: string[];
   confirmText?: string;
   destructive?: boolean;
-  /** Ask for a free-text reason (e.g. reject reason). */
   reason?: { label: string; required: boolean; maxLength: number };
 }
 
@@ -19,7 +18,7 @@ export interface ConfirmDialogResult {
   reason: string | null;
 }
 
-/** Confirmation for destructive or irreversible actions, optionally collecting a reason. Closes with undefined on cancel. */
+/** Closes with undefined on cancel. */
 @Component({
   selector: 'app-confirm-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,

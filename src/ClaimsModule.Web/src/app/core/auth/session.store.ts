@@ -14,8 +14,8 @@ export interface Session {
 const STORAGE_KEY = 'claims.session';
 
 /**
- * The signed-in user and their JWT ([T] §3.7.4 mock auth, decision Q-33). Kept in sessionStorage so a reload keeps the
- * session but it ends with the browser tab. The token is short-lived; expiry signs the user out.
+ * Kept in sessionStorage so a reload keeps the session but it ends with the browser tab. The JWT is short-lived;
+ * expiry signs the user out.
  */
 @Injectable({ providedIn: 'root' })
 export class SessionStore {
@@ -38,7 +38,6 @@ export class SessionStore {
     return session && !isExpired(session) ? session.token : null;
   }
 
-  /** Signs in (or switches to) a mock user. */
   login(username: string): Observable<MockLoginResponse> {
     return this.authApi.login(username).pipe(
       tap((response) => this.start({ token: response.accessToken, expiresAt: response.expiresAt, user: response.user })),
@@ -53,7 +52,6 @@ export class SessionStore {
     });
   }
 
-  /** True when a stored session exists but its token is past its expiry. */
   hasExpiredSession(): boolean {
     const session = this.state();
     return session !== null && isExpired(session);

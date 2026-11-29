@@ -14,10 +14,6 @@ import { HumanizePipe } from '../pipes';
 /** Name and contact limits of the API (PartyName / ContactDetails). */
 export const PARTY_LIMITS = { name: 255, email: 255, phone: 50 } as const;
 
-/**
- * Inline "add party" form (FNOL step 2 and the Parties tab, [S] §11.2 / §11.3). Person needs first and last name,
- * Company needs a company name (Q-27); email must be a valid address when given.
- */
 @Component({
   selector: 'app-party-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -153,7 +149,6 @@ export class PartyFormComponent implements OnInit {
     this.applyType('Person');
   }
 
-  /** Shows a 422 from the API on the matching fields. */
   showServerErrors(error: ApiError): string[] {
     const c = this.form.controls;
     return applyServerErrors(error, {

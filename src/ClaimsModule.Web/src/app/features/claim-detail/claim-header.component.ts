@@ -16,11 +16,6 @@ import { TransitionDialogComponent, TransitionDialogData, TransitionDialogResult
 
 const noop = (): void => undefined;
 
-/**
- * [S] §11.3 header (always visible): claim number (copyable), status, policy and client, loss date and cause,
- * assigned handler, and the transition menu built from the valid next statuses. Also hosts the P3-4 actions
- * (assign handler, link policy).
- */
 @Component({
   selector: 'app-claim-header',
   changeDetection: ChangeDetectionStrategy.OnPush,

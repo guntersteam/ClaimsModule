@@ -3,7 +3,6 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 
 export type NotificationSeverity = 'success' | 'info' | 'warning' | 'error';
 
-/** Snackbar notifications with a severity ([S] §11.4). */
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
   private readonly snackBar = inject(MatSnackBar);

@@ -4,10 +4,7 @@ import { catchError, Observable, shareReplay, throwError } from 'rxjs';
 import { API_BASE_URL } from './api-config';
 import { CauseOfLossCode, ClaimStatusInfo, DirectoryUser, Policy, ReserveAuthorityThresholds } from './api.models';
 
-/**
- * Reference data ([S] §10.3), the user directory (P3-7) and the authority thresholds (F-4). Static lists are cached
- * for the session; a failed request is not cached, so the next subscriber retries.
- */
+/** Static lists are cached for the session; a failed request is not cached, so the next subscriber retries. */
 @Injectable({ providedIn: 'root' })
 export class ReferenceDataApi {
   private readonly http = inject(HttpClient);

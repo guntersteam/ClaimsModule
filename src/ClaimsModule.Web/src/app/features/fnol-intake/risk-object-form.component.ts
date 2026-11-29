@@ -10,7 +10,6 @@ import { notBlank } from '../../shared/forms';
 import { HumanizePipe } from '../../shared/pipes';
 import { FNOL_LIMITS } from './fnol-model';
 
-/** Inline "add risk object" row ([S] §11.2 step 2): asset type, description, damage description, optional reference. */
 @Component({
   selector: 'app-risk-object-form',
   changeDetection: ChangeDetectionStrategy.OnPush,

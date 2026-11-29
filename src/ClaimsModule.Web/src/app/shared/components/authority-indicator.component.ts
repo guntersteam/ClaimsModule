@@ -12,10 +12,7 @@ interface Indication {
   text: string;
 }
 
-/**
- * Live authority indicator ([S] §11.2 step 3, §11.3 tab 3). Display-only: thresholds come from the API
- * (GET /api/reference/reserve-authority-thresholds, decision F-4); the server decides the actual approval status.
- */
+/** Display-only: thresholds come from the API (decision F-4); the server decides the actual approval status. */
 @Component({
   selector: 'app-authority-indicator',
   changeDetection: ChangeDetectionStrategy.OnPush,

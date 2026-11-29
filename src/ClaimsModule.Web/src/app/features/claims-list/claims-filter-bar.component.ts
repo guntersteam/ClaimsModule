@@ -14,7 +14,6 @@ import { toDateOnly } from '../../shared/forms';
 import { HumanizePipe } from '../../shared/pipes';
 import { ClaimsFilter, EMPTY_FILTER } from './claims-filter';
 
-/** [S] §11.1 filter bar: status (multi), loss date range, assigned handler (dropdown + "Assigned to me", P3-7), cause. */
 @Component({
   selector: 'app-claims-filter-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -5,7 +5,6 @@ import { API_BASE_URL } from './api-config';
 import { MockLoginResponse, MockUser } from './api.models';
 import { SUPPRESS_ERROR_NOTIFICATION } from '../http/error.interceptor';
 
-/** Mock sign-in (decision Q-33): the API issues real, signed, short-lived JWTs for the seeded test users. */
 @Injectable({ providedIn: 'root' })
 export class AuthApi {
   private readonly http = inject(HttpClient);

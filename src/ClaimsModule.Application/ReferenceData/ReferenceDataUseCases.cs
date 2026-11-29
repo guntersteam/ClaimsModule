@@ -45,7 +45,7 @@ public sealed class ReferenceDataMappingProfile : Profile
     }
 }
 
-// [S] §10.3 GET /api/reference/cause-of-loss-codes.
+
 public sealed record ListCauseOfLossCodesQuery(PerilCategory? PerilCategory) : IQuery<IReadOnlyList<CauseOfLossCodeDto>>;
 
 public sealed class ListCauseOfLossCodesQueryHandler(IReferenceDataQueries queries)
@@ -55,7 +55,6 @@ public sealed class ListCauseOfLossCodesQueryHandler(IReferenceDataQueries queri
         queries.ListActiveCauseOfLossCodesAsync(query.PerilCategory, cancellationToken);
 }
 
-// [S] §10.3 GET /api/reference/claim-statuses: served from the domain state machine.
 public sealed record ListClaimStatusesQuery : IQuery<IReadOnlyList<ClaimStatusDto>>;
 
 public sealed class ListClaimStatusesQueryHandler : IQueryHandler<ListClaimStatusesQuery, IReadOnlyList<ClaimStatusDto>>
@@ -67,7 +66,6 @@ public sealed class ListClaimStatusesQueryHandler : IQueryHandler<ListClaimStatu
     }
 }
 
-// [S] §6.3 / §3 authority thresholds, exposed so the UI's authority indicator uses the domain's values (decision F-4).
 public sealed record ReserveAuthorityThresholdsDto(
     decimal AutoApprovalLimit,
     decimal SupervisorLimit,
@@ -86,7 +84,6 @@ public sealed class GetReserveAuthorityThresholdsQueryHandler : IQueryHandler<Ge
             ReserveAuthority.AggregateClaimLimit.Amount));
 }
 
-// [S] §10.3 GET /api/policies/search?q=.
 public sealed record SearchPoliciesQuery(string Q) : IQuery<IReadOnlyList<PolicyDto>>
 {
     public const int MaxResults = 20;
@@ -107,7 +104,6 @@ public sealed class SearchPoliciesQueryHandler(IReferenceDataQueries queries) : 
         queries.SearchPoliciesAsync(query.Q.Trim(), SearchPoliciesQuery.MaxResults, cancellationToken);
 }
 
-// Decision P3-7: handler dropdown backed by the mock user store.
 public sealed record ListHandlersQuery : IQuery<IReadOnlyList<HandlerDto>>;
 
 public sealed class ListHandlersQueryHandler(IUserDirectory userDirectory, ICurrentUser currentUser) : IQueryHandler<ListHandlersQuery, IReadOnlyList<HandlerDto>>

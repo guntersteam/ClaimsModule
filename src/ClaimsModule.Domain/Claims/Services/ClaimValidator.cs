@@ -44,7 +44,6 @@ public sealed class ClaimValidator
         }
         else if (!policy.Period.Covers(loss.LossDate))
         {
-            // The fingerprint ties an acknowledgement to the inputs it was given for (loss date + linked policy).
             findings.Add(ClaimRules.LossDateOutsidePolicyPeriod.For(
                 string.Create(CultureInfo.InvariantCulture, $"{policy.Id:N}|{loss.LossDate:O}")));
         }

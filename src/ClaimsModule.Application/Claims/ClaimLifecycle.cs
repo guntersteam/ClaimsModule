@@ -8,7 +8,6 @@ namespace ClaimsModule.Application.Claims;
 
 public sealed record ClaimStatusResult(Guid ClaimId, ClaimStatus Status, IReadOnlyList<ClaimStatus> ValidNextStatuses, Guid? AssignedHandlerId);
 
-// [S] §4.2–4.3, BR-ST-01..04, PUT /api/claims/{id}/status.
 public sealed record ChangeClaimStatusCommand(Guid ClaimId, ClaimStatus TargetStatus, string? Reason, bool AcknowledgeOpenReserves)
     : ICommand<ClaimStatusResult>;
 
@@ -71,7 +70,6 @@ public sealed class ChangeClaimStatusCommandHandler(
     }
 }
 
-// [S] §5.4 "may also be called explicitly via the validate endpoint" (decision P3-4).
 public sealed record ValidateClaimCommand(Guid ClaimId) : ICommand<IReadOnlyList<ValidationIssueDto>>;
 
 public sealed class ValidateClaimCommandHandler(
@@ -93,7 +91,6 @@ public sealed class ValidateClaimCommandHandler(
     }
 }
 
-// BR-C-02 acknowledgement (decision P3-4 / narrowed Q-02).
 public sealed record AcknowledgeValidationIssueCommand(Guid ClaimId, Guid IssueId) : ICommand<IReadOnlyList<ValidationIssueDto>>;
 
 public sealed class AcknowledgeValidationIssueCommandHandler(

@@ -3,8 +3,8 @@ import { DirectoryUser } from '../api/api.models';
 import { ReferenceDataApi } from '../api/reference-data-api.service';
 
 /**
- * Resolves user ids to display names (gap G-1: reserve, document and audit DTOs carry ids only). Backed by
- * GET /api/users/handlers, which returns every user of the organisation.
+ * Reserve, document and audit DTOs carry user ids only (gap G-1). GET /api/users/handlers returns every user of the
+ * organisation, not just handlers.
  */
 @Injectable({ providedIn: 'root' })
 export class UserDirectory {

@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { API_BASE_URL } from './api-config';
 import { ClaimDocument, UploadDocumentRequest } from './api.models';
 
-/** /api/claims/{id}/documents — [S] §13. Bytes are never proxied: downloads use the URL the API issues. */
+/** Bytes are never proxied: downloads use the URL the API issues. */
 @Injectable({ providedIn: 'root' })
 export class DocumentsApi {
   private readonly http = inject(HttpClient);
@@ -14,7 +14,6 @@ export class DocumentsApi {
     return this.http.get<ClaimDocument[]>(this.url(claimId));
   }
 
-  /** Multipart upload reporting progress events ([S] §11.3 tab 4 "shows progress indicator"). */
   upload(claimId: string, request: UploadDocumentRequest): Observable<HttpEvent<ClaimDocument>> {
     const form = new FormData();
     form.append('file', request.file, request.file.name);

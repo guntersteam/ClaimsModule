@@ -65,10 +65,7 @@ export function combineLossDate(day: Date | null, time: Date | null): Date | nul
 
 export type InForceState = 'in-force' | 'outside' | 'expired';
 
-/**
- * [S] §11.2 in-force indicator: green when the loss date falls within the policy period, amber when the policy is
- * expired or the date is outside the window. Compares local calendar dates, like BR-C-02 (Q-22).
- */
+/** Compares local calendar dates, like BR-C-02 (Q-22). */
 export function inForceState(policy: Policy, lossDate: Date | null): InForceState {
   if (policy.status === 'Expired') {
     return 'expired';
@@ -79,10 +76,7 @@ export function inForceState(policy: Policy, lossDate: Date | null): InForceStat
   return coversDate(policy, lossDate) ? 'in-force' : 'outside';
 }
 
-/**
- * Warnings the API will record on the Draft ([S] §11.2 "confirmation dialog if any Warning validation issues exist").
- * Display-only prediction from the entered data; the API's response is authoritative.
- */
+/** Display-only prediction of the Draft's warnings; the API's response is authoritative. */
 export function predictedWarnings(policy: Policy | null, unknownPolicy: boolean, lossDate: Date | null): string[] {
   if (unknownPolicy || !policy) {
     return ['No policy is linked (BR-C-06). Reserves stay blocked until a policy is linked.'];

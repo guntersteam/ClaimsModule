@@ -11,7 +11,6 @@ using ClaimsModule.Infrastructure.BackgroundJobs;
 
 namespace ClaimsModule.Api.IntegrationTests;
 
-// [S] §5 FNOL intake, §10.1, §10.4 error contract, decision Q-01.
 public sealed partial class ClaimIntakeTests(ApiFactory factory) : ApiTestBase(factory)
 {
     [Fact]

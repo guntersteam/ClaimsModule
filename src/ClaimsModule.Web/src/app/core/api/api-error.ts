@@ -1,7 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ClaimStatus } from './api.models';
 
-/** The API's error body ([S] §10.4 plus the Phase 3 extensions `ruleCodes` and `validNextStatuses`). */
 export interface ApiProblem {
   type?: string;
   title?: string;
@@ -49,7 +48,6 @@ export class ApiError extends Error {
     return this.problem?.errors ?? {};
   }
 
-  /** All messages, flattened, for summaries. */
   get messages(): string[] {
     return Object.values(this.fieldErrors).flat();
   }

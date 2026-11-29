@@ -5,7 +5,6 @@ using FluentValidation;
 
 namespace ClaimsModule.Application.Claims;
 
-// [S] §10.1 GET /api/claims, §11.1 dashboard.
 public sealed record ListClaimsQuery(
     IReadOnlyList<ClaimStatus>? Statuses,
     DateTimeOffset? LossDateFrom,
@@ -51,7 +50,6 @@ public sealed class ListClaimsQueryHandler(IClaimQueries queries, TimeProvider t
     }
 }
 
-// [S] §10.1 GET /api/claims/{id}.
 public sealed record GetClaimDetailQuery(Guid ClaimId) : IQuery<ClaimDetailDto>;
 
 public sealed class GetClaimDetailQueryHandler(IClaimQueries queries, TimeProvider timeProvider)
@@ -64,7 +62,6 @@ public sealed class GetClaimDetailQueryHandler(IClaimQueries queries, TimeProvid
         ?? throw new NotFoundException(nameof(Claim), query.ClaimId);
 }
 
-// [S] §10.1 GET /api/claims/{id}/audit: paginated, reverse-chronological.
 public sealed record ListClaimAuditEntriesQuery(Guid ClaimId, int? Page, int? PageSize) : IQuery<PagedResult<AuditEntryDto>>;
 
 public sealed class ListClaimAuditEntriesQueryHandler(IClaimQueries queries) : IQueryHandler<ListClaimAuditEntriesQuery, PagedResult<AuditEntryDto>>

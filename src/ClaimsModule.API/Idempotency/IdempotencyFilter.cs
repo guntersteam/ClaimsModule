@@ -37,7 +37,6 @@ public sealed class IdempotencyBufferingMiddleware(RequestDelegate next)
     }
 }
 
-// [S] §10 "All write operations are idempotent where an Idempotency-Key header is provided" (decision P3-3).
 // Lock, lookup, the command and the stored response share one transaction; a key in flight returns 409; only 2xx
 // and 4xx responses are stored; the request hash covers method + route + body.
 public sealed class IdempotencyFilter(

@@ -1,7 +1,6 @@
 @use '@angular/material' as mat;
 @use './styles/theme-colors' as theme;
 
-// Decision F-2: Material 3, custom navy primary palette, compact density, light scheme.
 html {
   color-scheme: light;
 
@@ -107,6 +106,7 @@ h3 {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 0 16px;
+  align-items: start;
 }
 
 .full-width {
@@ -121,7 +121,6 @@ h3 {
   color: var(--amount-decrease);
 }
 
-// Snackbar severities ([S] §11.4 "snackbar notifications with appropriate severity").
 .snack-error {
   --mat-snack-bar-container-color: #b71c1c;
   --mat-snack-bar-supporting-text-color: #fff;

@@ -25,10 +25,6 @@ export interface TransitionDialogResult {
 /** Max length of transition reasons (Claim.MaxReasonLength). */
 const MAX_REASON = 500;
 
-/**
- * Confirms a status transition ([S] §11.3 header). Closing shows the CC-01..04 pre-flight checklist; opening shows the
- * BR-C-02 acknowledgement; close, withdraw and reopen ask for a reason (Q-07).
- */
 @Component({
   selector: 'app-transition-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -8,10 +8,6 @@ import { ClaimDetailStore } from './claim-detail.store';
 
 const noop = (): void => undefined;
 
-/**
- * Validation issues of the claim ([S] §5.4, P3-4): severity, rule, message and acknowledgement; warnings can be
- * acknowledged (BR-C-02 must be before Draft → Open) and validation can be re-run.
- */
 @Component({
   selector: 'app-validation-issues-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,

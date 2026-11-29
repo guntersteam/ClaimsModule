@@ -10,7 +10,6 @@ using ClaimsModule.Domain.Claims;
 
 namespace ClaimsModule.Api.IntegrationTests;
 
-// Parties (BR-P-01/02), handler assignment, policy linking (BR-C-06), notes, validate, override (BR-R-05).
 public sealed class ClaimMaintenanceTests(ApiFactory factory) : ApiTestBase(factory)
 {
     [Fact]

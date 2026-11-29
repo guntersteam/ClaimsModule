@@ -4,7 +4,6 @@
   </header>
 
   <mat-stepper linear class="card stepper" #stepper aria-label="New claim steps">
-    <!-- Step 1 — Policy & loss details -->
     <mat-step [stepControl]="lossForm" label="Policy & loss" errorMessage="Check the highlighted fields">
       <form [formGroup]="lossForm" class="step" novalidate>
         @if (stepErrors()[0].length) {
@@ -127,7 +126,6 @@
       </form>
     </mat-step>
 
-    <!-- Step 2 — Parties & risk objects -->
     <mat-step [stepControl]="partiesForm" label="Parties & risk objects" errorMessage="A Claimant is required">
       <div class="step">
         @if (stepErrors()[1].length) {
@@ -188,7 +186,6 @@
       </div>
     </mat-step>
 
-    <!-- Step 3 — Initial reserve & review -->
     <mat-step [stepControl]="reserveForm" label="Reserve & review">
       <div class="step">
         @if (stepErrors()[2].length) {

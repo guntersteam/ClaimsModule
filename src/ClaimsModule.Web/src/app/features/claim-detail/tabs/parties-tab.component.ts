@@ -15,7 +15,6 @@ import { ClaimDetailStore } from '../claim-detail.store';
 
 const noop = (): void => undefined;
 
-/** [S] §11.3 tab 2: parties with role, name, contact and active status; inline add; remove (not the last Claimant, BR-P-01). */
 @Component({
   selector: 'app-parties-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -150,7 +149,7 @@ export class PartiesTabComponent {
       return 'Parties cannot be changed on a closed or withdrawn claim.';
     }
     if (party.role === 'Claimant' && this.activeClaimants() <= 1) {
-      return 'The last active Claimant cannot be removed (BR-P-01).';
+      return 'The last active Claimant cannot be removed';
     }
     return null;
   }

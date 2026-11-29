@@ -1,6 +1,5 @@
 namespace ClaimsModule.Persistence.Idempotency;
 
-// Persistence-only record of a write request made with an Idempotency-Key header ([S] §10, decision P3-3).
 public sealed class IdempotencyRecord
 {
     private IdempotencyRecord()

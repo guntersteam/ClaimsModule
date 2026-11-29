@@ -4,7 +4,7 @@ import { CLAIM_STATUSES, ClaimListQuery, ClaimStatus } from '../../core/api/api.
 export const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const;
 export const DEFAULT_PAGE_SIZE = 20;
 
-/** Claims list filter as kept in the URL query string ([S] §11.1 filter bar, P3-7 handler filter). */
+/** Claims list filter as kept in the URL query string. */
 export interface ClaimsFilter {
   statuses: ClaimStatus[];
   dateFrom: string | null; // yyyy-MM-dd (loss date, inclusive)

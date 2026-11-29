@@ -4,7 +4,6 @@ using ClaimsModule.Domain.ReferenceData;
 
 namespace ClaimsModule.Persistence.Seed;
 
-// Migration-time seed data (spec §5.5, §5.6, §15.4). Anonymous objects allow seeding shadow audit columns.
 public static class SeedData
 {
     public static readonly Guid DefaultOrganisationId = Guid.Parse("5f0c8a3e-0d7b-4a43-9a52-1c3f7e2b9d10");

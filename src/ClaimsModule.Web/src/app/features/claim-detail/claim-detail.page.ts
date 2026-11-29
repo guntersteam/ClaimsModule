@@ -15,7 +15,7 @@ import { ValidationIssuesPanelComponent } from './validation-issues-panel.compon
 
 const TABS: readonly DetailTab[] = ['overview', 'parties', 'reserves', 'documents', 'audit'];
 
-/** [S] §11.3 Claim Detail: always-visible header plus five tabs. The selected tab is kept in the URL (?tab=). */
+/** The selected tab is kept in the URL (?tab=). */
 @Component({
   selector: 'app-claim-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -105,7 +105,6 @@ const TABS: readonly DetailTab[] = ['overview', 'parties', 'reserves', 'document
   `,
 })
 export class ClaimDetailPage {
-  /** Route parameter and query parameters (withComponentInputBinding). */
   readonly claimId = input.required<string>();
   readonly tab = input<string | undefined>();
   readonly highlight = input<string | undefined>();

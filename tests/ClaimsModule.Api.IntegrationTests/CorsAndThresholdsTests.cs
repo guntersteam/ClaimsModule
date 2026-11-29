@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace ClaimsModule.Api.IntegrationTests;
 
-// Phase 4 backend changes: decision F-4 (thresholds endpoint) and F-1 (configuration-driven CORS).
 public sealed class CorsAndThresholdsTests(ApiFactory factory) : ApiTestBase(factory)
 {
     private const string SpaOrigin = "https://claims-spa.example.test";

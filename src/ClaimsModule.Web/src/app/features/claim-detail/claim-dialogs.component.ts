@@ -14,7 +14,6 @@ export interface AssignHandlerDialogData {
   currentHandlerId: string | null;
 }
 
-/** Assign handler (P3-4/P3-7): pick a user of the organisation from the mock user directory. */
 @Component({
   selector: 'app-assign-handler-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,7 +55,6 @@ export interface LinkPolicyDialogData {
   relink: boolean;
 }
 
-/** Link (or relink) a policy after intake (P3-4, BR-C-06); validation re-runs on the server. */
 @Component({
   selector: 'app-link-policy-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,

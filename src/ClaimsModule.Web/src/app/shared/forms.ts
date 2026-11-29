@@ -24,11 +24,9 @@ export function applyServerErrors(error: ApiError, controls: Record<string, Abst
   return unmatched;
 }
 
-/** Rejects values with no visible characters (spaces only). */
 export const notBlank: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
   typeof control.value === 'string' && control.value.length > 0 && control.value.trim().length === 0 ? { blank: true } : null;
 
-/** Minimum length counted on the trimmed value ([S] BR-C-05 / §11.2: 20 characters). */
 export function minTrimmedLength(min: number): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const value = typeof control.value === 'string' ? control.value.trim() : '';

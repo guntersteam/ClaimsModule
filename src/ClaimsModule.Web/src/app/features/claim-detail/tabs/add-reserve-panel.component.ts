@@ -21,10 +21,7 @@ import { ClaimDetailStore } from '../claim-detail.store';
 
 const MAX_REASON = 500;
 
-/**
- * [S] §11.3 tab 3 "Add Reserve" slide-in panel: component, type (Add/Adjust/Reverse, Q-09), amount, reason, and the
- * live authority indicator for the resulting delta. Sends an Idempotency-Key, reused when the same submission is retried.
- */
+/** Sends an Idempotency-Key, reused when the same submission is retried. */
 @Component({
   selector: 'app-add-reserve-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,

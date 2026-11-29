@@ -6,7 +6,6 @@ using ClaimsModule.Domain.Claims;
 
 namespace ClaimsModule.Api.IntegrationTests;
 
-// [S] §4 lifecycle, BR-ST-01..04, closure conditions CC-01..04, decisions Q-04 / BR-C-02 acknowledgement.
 public sealed class ClaimLifecycleTests(ApiFactory factory) : ApiTestBase(factory)
 {
     [Fact]

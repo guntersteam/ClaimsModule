@@ -1,5 +1,4 @@
-// Typed mirror of the Phase 3 API contract (BACKEND_IMPLEMENTATION.md §4). Enums are serialised as strings, dates as
-// ISO-8601 strings, money as JSON numbers.
+// Enums are serialised as strings, dates as ISO-8601 strings, money as JSON numbers.
 
 export type ClaimStatus = 'Draft' | 'Open' | 'UnderInvestigation' | 'PendingPayment' | 'Closed' | 'Reopened' | 'Withdrawn';
 export const CLAIM_STATUSES: readonly ClaimStatus[] = [
@@ -41,7 +40,6 @@ export interface PagedResult<T> {
   totalCount: number;
 }
 
-// ---- Auth ----
 export interface MockUser {
   username: string;
   userId: string;
@@ -56,7 +54,6 @@ export interface MockLoginResponse {
   user: MockUser;
 }
 
-// ---- Reference data ----
 export interface CauseOfLossCode {
   code: string;
   name: string;
@@ -92,7 +89,6 @@ export interface ReserveAuthorityThresholds {
   aggregateClaimLimit: number;
 }
 
-// ---- Claims ----
 export interface ValidationIssue {
   issueId: string;
   ruleCode: string;
@@ -321,7 +317,6 @@ export interface ClaimStatusResult {
   assignedHandlerId: string | null;
 }
 
-// ---- Reserves ----
 export interface SubmitReserveRequest {
   component: ReserveComponentType;
   transactionType: ReserveTransactionType;
@@ -334,7 +329,6 @@ export interface ReserveTransactionResult {
   warnings: RuleWarning[];
 }
 
-// ---- Documents ----
 export interface UploadDocumentRequest {
   file: File;
   documentType: DocumentType;

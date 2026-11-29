@@ -184,7 +184,6 @@ public sealed class ReserveComponent : AggregateRoot
         Raise(new ReserveTransactionRetracted(ClaimId, OrganisationId, actor.UserId, now, Id, transaction.Id, Component, transaction.Amount));
     }
 
-    // Idempotent: a transaction that is already posted is left untouched (BR-R-06).
     public bool MarkPosted(Guid transactionId, string? jobId, DateTimeOffset now)
     {
         var transaction = GetTransaction(transactionId);

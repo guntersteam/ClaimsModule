@@ -12,7 +12,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ClaimsModule.Api.IntegrationTests;
 
-// [S] §6.5 / §12.1 PostGLReserveChangeJob, BR-R-06 idempotent posting, decisions P3-2 (recovery) and P3-5 (manual retry).
 // Jobs run in-process against the real database; the recorded Hangfire job (type, method, arguments) is executed as-is.
 public sealed class GlPostingJobTests(ApiFactory factory) : ApiTestBase(factory)
 {

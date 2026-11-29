@@ -38,8 +38,6 @@ public sealed class MockUserOptions
 public sealed class MockAuthOptions
 {
     public const string SectionName = "Auth";
-
-    // Decision Q-33: enabled by configuration (also in deployed review environments), not by the environment name.
     public bool MockLoginEnabled { get; init; }
 
     public IReadOnlyList<MockUserOptions> MockUsers { get; init; } = [];
@@ -56,7 +54,6 @@ public static class RoleNames
     public static string Of(UserRole role) => role.ToString().ToLowerInvariant();
 }
 
-// Stand-in for a real user directory: the configured mock users (decision P3-7).
 public sealed class ConfigurationUserDirectory(IOptions<MockAuthOptions> options) : IUserDirectory
 {
     public Task<DirectoryUser?> FindAsync(Guid userId, CancellationToken cancellationToken = default) =>

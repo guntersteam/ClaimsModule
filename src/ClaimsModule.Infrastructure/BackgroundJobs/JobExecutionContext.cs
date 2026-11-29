@@ -3,8 +3,8 @@ using ClaimsModule.Domain.Shared;
 
 namespace ClaimsModule.Infrastructure.BackgroundJobs;
 
-// Per-job-scope context. A background job (Hangfire, Phase 3) receives the organisation and correlation id as job
-// arguments and calls Begin before doing any work, because jobs have no HttpContext (decision Q11).
+// Jobs have no HttpContext: a job receives the organisation and correlation id as arguments and calls Begin before
+// doing any work (decision Q11).
 public sealed class JobExecutionContext
 {
     public bool IsActive { get; private set; }

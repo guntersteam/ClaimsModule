@@ -34,7 +34,6 @@ public sealed record InitialReserveDto(ReserveComponentType Component, decimal A
 
 public sealed record WarningDto(string RuleCode, string Field, string Message);
 
-// [S] §5 FNOL intake.
 public sealed record CreateClaimCommand(
     Guid? PolicyId,
     DateTimeOffset LossDate,

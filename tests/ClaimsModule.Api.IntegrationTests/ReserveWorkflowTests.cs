@@ -10,7 +10,6 @@ using ClaimsModule.Infrastructure.BackgroundJobs;
 
 namespace ClaimsModule.Api.IntegrationTests;
 
-// [S] §6 reserves, authority BR-R-02/03, rejection BR-R-04, aggregate limit BR-R-05, §10.2.
 public sealed class ReserveWorkflowTests(ApiFactory factory) : ApiTestBase(factory)
 {
     [Fact]

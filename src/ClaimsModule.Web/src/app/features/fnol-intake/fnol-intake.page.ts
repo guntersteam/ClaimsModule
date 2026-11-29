@@ -39,7 +39,7 @@ import { HumanizePipe } from '../../shared/pipes';
 import { buildCreateClaimRequest, combineLossDate, FNOL_LIMITS, inForceState, predictedWarnings, stepOfErrorKey } from './fnol-model';
 import { RiskObjectFormComponent } from './risk-object-form.component';
 
-/** A policy must be chosen unless "Unknown Policy" is toggled ([S] §11.2 step 1). */
+/** A policy must be chosen unless "Unknown Policy" is toggled. */
 function policyChosen(group: AbstractControl): ValidationErrors | null {
   const value = group.value as { unknownPolicy: boolean; policy: Policy | null };
   return value.unknownPolicy || value.policy ? null : { policyRequired: true };
@@ -61,10 +61,6 @@ function hasClaimant(control: AbstractControl): ValidationErrors | null {
   return (control.value as PartyInput[]).some((p) => p.role === 'Claimant') ? null : { claimantRequired: true };
 }
 
-/**
- * [S] §11.2 FNOL intake: a multi-step reactive form; each step validates before the user can advance; one
- * POST /api/claims call at the end with an Idempotency-Key (P3-3).
- */
 @Component({
   selector: 'app-fnol-intake-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -113,7 +109,6 @@ export class FnolIntakePage {
     { initialValue: [] as CauseOfLossCode[] },
   );
 
-  // ---- Step 1: policy & loss details ----
   readonly lossForm = this.fb.group(
     {
       policy: this.fb.control<Policy | null>(null),
@@ -128,13 +123,11 @@ export class FnolIntakePage {
     { validators: policyChosen },
   );
 
-  // ---- Step 2: parties & risk objects ----
   readonly partiesForm = this.fb.group({
     parties: this.fb.control<PartyInput[]>([], hasClaimant),
     riskObjects: this.fb.control<RiskObjectInput[]>([]),
   });
 
-  // ---- Step 3: optional initial reserve ----
   readonly reserveForm = this.fb.group({
     enabled: this.fb.control(false),
     component: this.fb.control<ReserveComponentType>('Indemnity', Validators.required),
@@ -214,7 +207,6 @@ export class FnolIntakePage {
     });
   }
 
-  /** Create Claim is disabled until steps 1 and 2 are valid ([S] §11.2 step 3). */
   protected readonly canSubmit = computed(() => {
     this.statusTick();
     this.partiesValue();
@@ -330,7 +322,6 @@ export class FnolIntakePage {
     });
   }
 
-  /** [S] §11.2: validation errors inline and at the top of the relevant step; jump to the first step with errors. */
   private showServerErrors(error: ApiError): void {
     const c = this.lossForm.controls;
     const perStep: [string[], string[], string[]] = [[], [], []];

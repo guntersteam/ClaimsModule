@@ -12,7 +12,6 @@ namespace ClaimsModule.Application.Reserves;
 
 public sealed record ReserveTransactionResult(ReserveTransactionDto Transaction, IReadOnlyList<WarningDto> Warnings);
 
-// [S] §6.1–6.3, §10.2 POST /api/claims/{id}/reserves.
 public sealed record SubmitReserveTransactionCommand(
     Guid ClaimId,
     ReserveComponentType Component,
@@ -74,7 +73,6 @@ public enum ReserveDecision
     Retract,
 }
 
-// [S] §6.4, §10.2 approve / reject / retract, BR-R-02..05.
 public sealed record DecideReserveTransactionCommand(Guid ClaimId, Guid TransactionId, ReserveDecision Decision, string? Reason)
     : ICommand<ReserveTransactionDto>;
 
@@ -129,7 +127,7 @@ public sealed class DecideReserveTransactionCommandHandler(
     }
 }
 
-// [S] §11.3 "retry button for Failed" (decisions P3-4, P3-5): any role; Failed postings only.
+// Any role may retry, and only Failed postings (decision P3-5).
 public sealed record RetryReservePostingCommand(Guid ClaimId, Guid TransactionId) : ICommand<ReserveTransactionDto>;
 
 public sealed class RetryReservePostingCommandHandler(
@@ -156,7 +154,6 @@ public sealed class RetryReservePostingCommandHandler(
     }
 }
 
-// [S] §10.2 GET /api/claims/{id}/reserves.
 public sealed record GetClaimReservesQuery(Guid ClaimId) : IQuery<ClaimReservesDto>;
 
 public sealed class GetClaimReservesQueryHandler(IClaimQueries queries) : IQueryHandler<GetClaimReservesQuery, ClaimReservesDto>

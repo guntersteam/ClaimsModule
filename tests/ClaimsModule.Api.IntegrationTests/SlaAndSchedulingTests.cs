@@ -8,8 +8,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ClaimsModule.Api.IntegrationTests;
 
-// [S] §12.2 SLA monitoring (decision: audit-only, at most once per claim per 24 h), decision P3-1 (per-organisation
-// fan-out), P3-6 (Hangfire registration).
 public sealed class SlaAndSchedulingTests(ApiFactory factory) : ApiTestBase(factory)
 {
     [Fact]

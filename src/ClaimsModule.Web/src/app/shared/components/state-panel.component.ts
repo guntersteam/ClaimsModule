@@ -5,7 +5,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 export type PanelState = 'loading' | 'empty' | 'error';
 
-/** Loading, empty and error states shared by every data view ([S] §11.4, §11.1 empty state). */
 @Component({
   selector: 'app-state-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,

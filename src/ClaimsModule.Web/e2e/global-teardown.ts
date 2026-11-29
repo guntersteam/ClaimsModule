@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
 
-/** Drops the throwaway database created for this run (decision F-3: a fresh database per run). */
 export default function globalTeardown(): void {
   const database = process.env['E2E_DB_NAME'];
   const server = process.env['E2E_SQL_SERVER'] ?? '(localdb)\\MSSQLLocalDB';

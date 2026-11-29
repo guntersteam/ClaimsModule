@@ -29,7 +29,6 @@ export class BadgeComponent {
   readonly tone = input<Tone>('neutral');
 }
 
-/** Claim status chip with the [S] §11.1 colours. */
 @Component({
   selector: 'app-status-badge',
   changeDetection: ChangeDetectionStrategy.OnPush,

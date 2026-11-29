@@ -28,7 +28,7 @@ internal sealed class ReferenceDataQueries(ClaimsDbContext context, IMapper mapp
             .ToListAsync(cancellationToken);
 }
 
-// The single cross-tenant read allowed by decision P3-1: organisation ids only, for background-job fan-out.
+
 internal sealed class OrganisationQueries(ClaimsDbContext context) : IOrganisationQueries
 {
     public async Task<IReadOnlyList<Guid>> ListOrganisationIdsAsync(CancellationToken cancellationToken = default) =>

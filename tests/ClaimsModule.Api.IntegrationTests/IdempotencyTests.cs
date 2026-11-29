@@ -11,7 +11,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ClaimsModule.Api.IntegrationTests;
 
-// [S] §10 "write operations are idempotent where an Idempotency-Key header is provided" (decision P3-3).
 public sealed class IdempotencyTests(ApiFactory factory) : ApiTestBase(factory)
 {
     [Fact]

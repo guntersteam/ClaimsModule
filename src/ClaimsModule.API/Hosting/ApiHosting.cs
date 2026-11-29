@@ -25,8 +25,6 @@ public sealed class HangfireDashboardOptions
     public string? DashboardPassword { get; init; }
 }
 
-// The dashboard is opened by direct browser navigation, so it cannot carry the API's JWT; Basic Auth credentials come
-// from configuration / Key Vault (decision P3-6).
 public sealed class BasicAuthDashboardFilter(string username, string password) : IDashboardAuthorizationFilter
 {
     public bool Authorize(DashboardContext context)
@@ -67,7 +65,6 @@ public sealed class CorrelationIdMiddleware(RequestDelegate next, ILogger<Correl
     }
 }
 
-// Decision F-1: cross-origin access for the separately hosted SPA (Azure Static Web Apps). Empty = no CORS at all.
 public sealed class CorsSettings
 {
     public const string SectionName = "Cors";

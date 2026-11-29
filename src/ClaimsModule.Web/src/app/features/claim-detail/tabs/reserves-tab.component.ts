@@ -22,11 +22,6 @@ const noop = (): void => undefined;
 const POSTING_POLL_MS = 3000;
 const POSTING_POLL_MAX = 40;
 
-/**
- * [S] §11.3 tab 3: summary cards, transaction history, Add Reserve panel, Approve/Reject (Supervisor/Manager only,
- * never on one's own transaction), Retract (submitter), GL posting status with Retry for Failed (P3-5), and the
- * Manager-only aggregate-limit override (BR-R-05).
- */
 @Component({
   selector: 'app-reserves-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,12 +54,10 @@ export class ReservesTabComponent {
   protected readonly approvalTone = approvalTone;
   protected readonly postingTone = postingTone;
 
-  /** Newest first. */
   protected readonly transactions = computed(() =>
     [...(this.store.reserves()?.transactions ?? [])].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)),
   );
 
-  /** Effective transactions whose GL posting hasn't completed yet. */
   protected readonly awaitingPosting = computed(() =>
     this.transactions().some((t) => (t.approvalStatus === 'Approved' || t.approvalStatus === 'AutoApproved') && t.postingStatus === 'Pending'),
   );
@@ -84,7 +77,6 @@ export class ReservesTabComponent {
     });
   }
 
-  /** Why "Add reserve" is unavailable: locked claim status (Q-16) or no linked policy (BR-C-06). */
   protected readonly addBlockedReason = computed(() => {
     const claim = this.store.claim();
     if (!claim) {

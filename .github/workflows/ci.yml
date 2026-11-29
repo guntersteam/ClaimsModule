@@ -55,8 +55,7 @@ jobs:
           name: test-results
           path: "**/TestResults/*.trx"
 
-  # Angular SPA (Phase 4): lint, unit/component tests and a production build. The Playwright end-to-end suite needs the
-  # API and a database and runs locally (decision F-3).
+  # The Playwright end-to-end suite needs the API and a database, so it runs locally (decision F-3).
   frontend:
     runs-on: ubuntu-latest
     defaults:

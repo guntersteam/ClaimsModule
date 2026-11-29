@@ -16,8 +16,8 @@ public static class GeneralLedgerAccounts
     public const string Credit = "Outstanding Loss Reserves";
 }
 
-// [S] §6.5, §12.1 GL posting. Idempotent: the key and the posting status are checked before any write; a concurrent
-// duplicate loses on the component's row version and finds the transaction Posted on retry (BR-R-06).
+// Idempotent: the key and the posting status are checked before any write; a concurrent duplicate loses on the
+// component's row version and finds the transaction Posted on retry (BR-R-06).
 public sealed record PostReserveToGeneralLedgerCommand(Guid ReserveTransactionId, Guid ClaimId, string IdempotencyKey, string? JobId) : ICommand<bool>;
 
 public sealed class PostReserveToGeneralLedgerCommandHandler(
@@ -56,7 +56,6 @@ public sealed class PostReserveToGeneralLedgerCommandHandler(
     }
 }
 
-// [S] §12.1 failure handling: after all retries, PostingStatus = Failed and GL_POSTING_FAILED.
 public sealed record MarkReservePostingFailedCommand(Guid ReserveTransactionId, Guid ClaimId, string IdempotencyKey, string? JobId, string FailureReason)
     : ICommand<bool>;
 
@@ -130,8 +129,8 @@ public sealed class RecoverPendingGlPostingsCommandHandler(
     }
 }
 
-// [S] §12.2 SLA monitoring for one organisation (decision P3-1). Serialised per organisation by a transaction-scoped
-// application lock; de-duplicated against the audit log (24 h). The claim row is never touched.
+// Serialised per organisation by a transaction-scoped application lock; de-duplicated against the audit log (24 h).
+// The claim row is never touched.
 public sealed record DetectSlaBreachesCommand : ICommand<int>;
 
 public static class SlaPolicy
@@ -182,7 +181,6 @@ public sealed class DetectSlaBreachesCommandHandler(
     }
 }
 
-// Decision P3-3: Idempotency-Key records are kept for a limited time (default 24 h).
 public sealed record PurgeIdempotencyRecordsCommand(TimeSpan Retention) : ICommand<int>;
 
 public sealed class PurgeIdempotencyRecordsCommandHandler(

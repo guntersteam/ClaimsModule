@@ -7,7 +7,6 @@ using ClaimsModule.Domain.Reserves;
 
 namespace ClaimsModule.Application.Claims;
 
-// Loads what claim use cases need: the aggregate, its reserve components and the facts the claim validator needs.
 public sealed class ClaimWorkspace(
     IClaimRepository claims,
     IReserveComponentRepository reserveComponents,
