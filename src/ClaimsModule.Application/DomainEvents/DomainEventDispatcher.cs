@@ -5,15 +5,6 @@ using MediatR;
 
 namespace ClaimsModule.Application.DomainEvents;
 
-/// <summary>Domain event published before commit. Handlers run inside the command's transaction (e.g. audit).</summary>
-public sealed record DomainEventNotification<TEvent>(TEvent DomainEvent) : INotification
-    where TEvent : IDomainEvent;
-
-/// <summary>Domain event published after commit. Handlers trigger integration side effects (e.g. Hangfire jobs).</summary>
-public sealed record CommittedDomainEventNotification<TEvent>(TEvent DomainEvent) : INotification
-    where TEvent : IDomainEvent;
-
-/// <summary>Publishes domain events through MediatR, wrapped so that the Domain layer stays free of MediatR.</summary>
 public sealed class DomainEventDispatcher(IPublisher publisher) : IDomainEventDispatcher
 {
     private static readonly ConcurrentDictionary<(Type Wrapper, Type Event), Type> ClosedTypes = new();

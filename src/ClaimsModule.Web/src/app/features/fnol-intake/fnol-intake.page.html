@@ -1,0 +1,309 @@
+<section class="page">
+  <header class="page-header">
+    <h1>Log new claim</h1>
+  </header>
+
+  <mat-stepper linear class="card stepper" #stepper aria-label="New claim steps">
+    <mat-step [stepControl]="lossForm" label="Policy & loss" errorMessage="Check the highlighted fields">
+      <form [formGroup]="lossForm" class="step" novalidate>
+        @if (stepErrors()[0].length) {
+          <div class="step-errors" role="alert" data-testid="step1-errors">
+            @for (message of stepErrors()[0]; track message) {
+              <p>{{ message }}</p>
+            }
+          </div>
+        }
+
+        <h2 class="section-title">Policy</h2>
+        <div class="policy-row">
+          @if (!unknownPolicy()) {
+            @if (selectedPolicy(); as policy) {
+              <div class="selected-policy" data-testid="selected-policy">
+                <div>
+                  <div class="policy-number">{{ policy.policyNumber }}</div>
+                  <div>{{ policy.clientName }}</div>
+                  <div class="muted">Effective {{ policy.effectiveDate }} → {{ policy.expirationDate }} · {{ policy.status | humanize }}</div>
+                </div>
+                @switch (inForce()) {
+                  @case ('in-force') {
+                    <app-badge tone="success" data-testid="in-force">In force on the loss date</app-badge>
+                  }
+                  @case ('expired') {
+                    <app-badge tone="warning" data-testid="in-force">Policy expired</app-badge>
+                  }
+                  @case ('outside') {
+                    <app-badge tone="warning" data-testid="in-force">Loss date outside the policy period</app-badge>
+                  }
+                }
+                <button mat-button type="button" (click)="clearPolicy()">Change</button>
+              </div>
+            } @else {
+              <app-policy-search class="policy-search" label="Search policy" (selected)="selectPolicy($event)" />
+            }
+          }
+          <mat-slide-toggle formControlName="unknownPolicy" data-testid="unknown-policy">Unknown policy</mat-slide-toggle>
+        </div>
+        @if (lossForm.hasError('policyRequired') && lossForm.touched) {
+          <p class="field-error" role="alert">Select a policy, or switch on "Unknown policy" to continue without one.</p>
+        }
+        @if (unknownPolicy()) {
+          <p class="advisory">The claim will be created without a policy. Reserves can be added once a policy is linked.</p>
+        }
+
+        <h2 class="section-title">Loss details</h2>
+        <div class="form-grid">
+          <mat-form-field>
+            <mat-label>Loss date</mat-label>
+            <input matInput [matDatepicker]="lossDatePicker" formControlName="lossDay" [max]="maxLossDate" required data-testid="loss-date" />
+            <mat-datepicker-toggle matIconSuffix [for]="lossDatePicker" />
+            <mat-datepicker #lossDatePicker />
+            @if (lossForm.controls.lossDay.hasError('future')) {
+              <mat-error>Loss date cannot be in the future.</mat-error>
+            } @else if (lossForm.controls.lossDay.hasError('server')) {
+              <mat-error>{{ lossForm.controls.lossDay.getError('server') }}</mat-error>
+            } @else {
+              <mat-error>Enter the loss date.</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Loss time (optional)</mat-label>
+            <input matInput [matTimepicker]="lossTimePicker" formControlName="lossTime" data-testid="loss-time" />
+            <mat-timepicker-toggle matIconSuffix [for]="lossTimePicker" />
+            <mat-timepicker #lossTimePicker />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Cause of loss</mat-label>
+            <input
+              matInput
+              formControlName="causeOfLoss"
+              [matAutocomplete]="causeAuto"
+              required
+              placeholder="Search cause of loss"
+              data-testid="cause-of-loss"
+            />
+            <mat-autocomplete #causeAuto="matAutocomplete" [displayWith]="displayCause">
+              @for (code of filteredCauses(); track code.code) {
+                <mat-option [value]="code">{{ code.name }} <span class="muted">· {{ code.perilCategory }}</span></mat-option>
+              } @empty {
+                <mat-option disabled>No matching cause of loss</mat-option>
+              }
+            </mat-autocomplete>
+            @if (lossForm.controls.causeOfLoss.hasError('server')) {
+              <mat-error>{{ lossForm.controls.causeOfLoss.getError('server') }}</mat-error>
+            } @else {
+              <mat-error>Choose a cause of loss from the list.</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Estimated loss amount (optional)</mat-label>
+            <span matTextPrefix>$&nbsp;</span>
+            <input matInput type="number" min="0" step="0.01" formControlName="estimatedLossAmount" data-testid="estimated-amount" />
+            <mat-error>Estimated loss amount cannot be negative.</mat-error>
+          </mat-form-field>
+        </div>
+        <mat-form-field class="full-width">
+          <mat-label>Loss description</mat-label>
+          <textarea matInput formControlName="lossDescription" rows="3" required data-testid="loss-description"></textarea>
+          <mat-hint [class.hint-ok]="descriptionLength() >= limits.descriptionMin" data-testid="description-counter">
+            {{ descriptionLength() }} / {{ limits.descriptionMin }} characters minimum
+          </mat-hint>
+          @if (lossForm.controls.lossDescription.hasError('server')) {
+            <mat-error>{{ lossForm.controls.lossDescription.getError('server') }}</mat-error>
+          } @else if (lossForm.controls.lossDescription.hasError('minTrimmedLength')) {
+            <mat-error>Describe the loss in at least {{ limits.descriptionMin }} characters ({{ descriptionLength() }} so far).</mat-error>
+          } @else {
+            <mat-error>A loss description is required.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field class="full-width">
+          <mat-label>Loss location</mat-label>
+          <input matInput formControlName="lossLocation" [maxlength]="limits.location" data-testid="loss-location" />
+        </mat-form-field>
+
+        <div class="step-actions">
+          <button mat-flat-button matStepperNext type="button" data-testid="step1-next">Next</button>
+        </div>
+      </form>
+    </mat-step>
+
+    <mat-step [stepControl]="partiesForm" label="Parties & risk objects" errorMessage="A Claimant is required">
+      <div class="step">
+        @if (stepErrors()[1].length) {
+          <div class="step-errors" role="alert">
+            @for (message of stepErrors()[1]; track message) {
+              <p>{{ message }}</p>
+            }
+          </div>
+        }
+
+        <h2 class="section-title">Parties</h2>
+        @if (!hasClaimant()) {
+          <p class="field-error" role="status" data-testid="claimant-warning">At least one party with the Claimant role is required.</p>
+        }
+        <ul class="item-list" aria-label="Added parties">
+          @for (party of partiesValue().parties; track $index) {
+            <li class="item">
+              <div>
+                <app-badge [tone]="party.role === 'Claimant' ? 'info' : 'neutral'">{{ party.role | humanize }}</app-badge>
+                <strong>{{ party.partyType === 'Person' ? party.firstName + ' ' + party.lastName : party.companyName }}</strong>
+                <span class="muted">{{ party.email ?? '' }} {{ party.phone ?? '' }}</span>
+              </div>
+              <button mat-icon-button type="button" (click)="removeParty($index)" [attr.aria-label]="'Remove party ' + ($index + 1)">
+                <mat-icon>close</mat-icon>
+              </button>
+            </li>
+          }
+        </ul>
+        <app-party-form #partyForm (submitted)="addParty($event, partyForm)" />
+
+        <h2 class="section-title">Risk objects</h2>
+        @if (!partiesValue().riskObjects.length) {
+          <p class="advisory" role="status">Adding at least one risk object is recommended.</p>
+        }
+        <ul class="item-list" aria-label="Added risk objects">
+          @for (risk of partiesValue().riskObjects; track $index) {
+            <li class="item">
+              <div>
+                <app-badge tone="neutral">{{ risk.assetType | humanize }}</app-badge>
+                <strong>{{ risk.assetDescription }}</strong>
+                @if (risk.isPrimary) {
+                  <app-badge tone="info">Primary</app-badge>
+                }
+                <span class="muted">{{ risk.damageDescription ?? '' }} {{ risk.assetReference ? '· Ref ' + risk.assetReference : '' }}</span>
+              </div>
+              <button mat-icon-button type="button" (click)="removeRiskObject($index)" [attr.aria-label]="'Remove risk object ' + ($index + 1)">
+                <mat-icon>close</mat-icon>
+              </button>
+            </li>
+          }
+        </ul>
+        <app-risk-object-form [primaryTaken]="primaryTaken()" (submitted)="addRiskObject($event)" />
+
+        <div class="step-actions">
+          <button mat-button matStepperPrevious type="button">Back</button>
+          <button mat-flat-button matStepperNext type="button" data-testid="step2-next">Next</button>
+        </div>
+      </div>
+    </mat-step>
+
+    <mat-step [stepControl]="reserveForm" label="Reserve & review">
+      <div class="step">
+        @if (stepErrors()[2].length) {
+          <div class="step-errors" role="alert">
+            @for (message of stepErrors()[2]; track message) {
+              <p>{{ message }}</p>
+            }
+          </div>
+        }
+
+        <h2 class="section-title">Initial reserve (optional)</h2>
+        @if (unknownPolicy()) {
+          <p class="advisory">An initial reserve needs a linked policy (BR-C-06), so it isn't available for an unknown policy.</p>
+        } @else {
+          <form [formGroup]="reserveForm" novalidate>
+            <mat-slide-toggle formControlName="enabled" data-testid="reserve-enabled">Add an initial reserve</mat-slide-toggle>
+            @if (reserveValue().enabled) {
+              <div class="form-grid reserve-grid">
+                <mat-form-field>
+                  <mat-label>Component</mat-label>
+                  <mat-select formControlName="component" data-testid="reserve-component">
+                    @for (component of components; track component) {
+                      <mat-option [value]="component">{{ component | humanize }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Amount</mat-label>
+                  <span matTextPrefix>$&nbsp;</span>
+                  <input matInput type="number" min="0.01" step="0.01" formControlName="amount" required data-testid="reserve-amount" />
+                  @if (reserveForm.controls.amount.hasError('server')) {
+                    <mat-error>{{ reserveForm.controls.amount.getError('server') }}</mat-error>
+                  } @else {
+                    <mat-error>Enter an amount greater than zero.</mat-error>
+                  }
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Reason (optional)</mat-label>
+                  <input matInput formControlName="changeReason" [maxlength]="limits.changeReason" />
+                </mat-form-field>
+              </div>
+              <app-authority-indicator [delta]="reserveDelta()" data-testid="authority-indicator" />
+            }
+          </form>
+        }
+
+        <h2 class="section-title">Review</h2>
+        @let loss = lossForm.getRawValue();
+        <table class="review" aria-label="Review of the new claim">
+          <tbody>
+            <tr>
+              <th scope="row">Policy</th>
+              <td>{{ unknownPolicy() ? 'Unknown policy' : (selectedPolicy()?.policyNumber + ' — ' + selectedPolicy()?.clientName) }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Loss date</th>
+              <td>{{ lossDate() | date: 'medium' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Cause of loss</th>
+              <td>{{ displayCause(loss.causeOfLoss) }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Description</th>
+              <td>{{ loss.lossDescription }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Location</th>
+              <td>{{ loss.lossLocation || '—' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Estimated loss</th>
+              <td>{{ loss.estimatedLossAmount !== null ? (loss.estimatedLossAmount | currency: 'USD') : '—' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Parties</th>
+              <td>
+                @for (party of partiesValue().parties; track $index) {
+                  <div>{{ party.role | humanize }}: {{ party.partyType === 'Person' ? party.firstName + ' ' + party.lastName : party.companyName }}</div>
+                } @empty {
+                  —
+                }
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Risk objects</th>
+              <td>
+                @for (risk of partiesValue().riskObjects; track $index) {
+                  <div>{{ risk.assetType | humanize }}: {{ risk.assetDescription }}{{ risk.isPrimary ? ' (primary)' : '' }}</div>
+                } @empty {
+                  —
+                }
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Initial reserve</th>
+              <td>
+                @if (reserveValue().enabled && reserveValue().amount && !unknownPolicy()) {
+                  {{ reserveValue().component | humanize }} · {{ reserveValue().amount | currency: 'USD' }}
+                } @else {
+                  None
+                }
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="step-actions">
+          <button mat-button matStepperPrevious type="button">Back</button>
+          <button mat-flat-button type="button" [disabled]="!canSubmit()" (click)="submit()" data-testid="create-claim">
+            @if (submitting()) {
+              Creating…
+            } @else {
+              Create claim
+            }
+          </button>
+        </div>
+      </div>
+    </mat-step>
+  </mat-stepper>
+</section>

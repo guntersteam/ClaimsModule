@@ -2,34 +2,14 @@ using ClaimsModule.Domain.Common;
 
 namespace ClaimsModule.Domain.Auditing;
 
-/// <summary>Audit event types (§14.1).</summary>
-public static class AuditEventType
-{
-    public const string ClaimCreated = "CLAIM_CREATED";
-    public const string StatusChanged = "STATUS_CHANGED";
-    public const string PartyAdded = "PARTY_ADDED";
-    public const string PartyRemoved = "PARTY_REMOVED";
-    public const string ReserveCreated = "RESERVE_CREATED";
-    public const string ReserveAutoApproved = "RESERVE_AUTO_APPROVED";
-    public const string ReserveApproved = "RESERVE_APPROVED";
-    public const string ReserveRejected = "RESERVE_REJECTED";
-    public const string ReserveRetracted = "RESERVE_RETRACTED";
-    public const string GlPostingSimulated = "GL_POSTING_SIMULATED";
-    public const string GlPostingFailed = "GL_POSTING_FAILED";
-    public const string DocumentUploaded = "DOCUMENT_UPLOADED";
-    public const string ClaimClosed = "CLAIM_CLOSED";
-    public const string ClaimReopened = "CLAIM_REOPENED";
-    public const string SlaBreachDetected = "SLA_BREACH_DETECTED";
-    public const string ValidationIssueAdded = "VALIDATION_ISSUE_ADDED";
-}
-
-/// <summary>
-/// Immutable, append-only record of a business action on a claim (§9.8, §14). Never updated or deleted (BR-A-01);
-/// written only through the audit log service (§14.2).
-/// </summary>
 public sealed class AuditLogEntry : Entity
 {
     private AuditLogEntry()
+    {
+    }
+
+    private AuditLogEntry(Guid id)
+        : base(id)
     {
     }
 
@@ -49,9 +29,41 @@ public sealed class AuditLogEntry : Entity
 
     public string? RelatedEntityType { get; private init; }
 
-    public Guid? CorrelationId { get; private init; }
+    public Guid CorrelationId { get; private init; }
 
     public DateTimeOffset CreatedAt { get; private init; }
 
     public Guid? CreatedByUserId { get; private init; }
+
+    public static AuditLogEntry Create(
+        Guid organisationId,
+        Guid claimId,
+        string eventType,
+        string description,
+        string? oldValue,
+        string? newValue,
+        Guid? relatedEntityId,
+        string? relatedEntityType,
+        Guid correlationId,
+        DateTimeOffset createdAt,
+        Guid? createdByUserId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(eventType);
+        ArgumentException.ThrowIfNullOrWhiteSpace(description);
+
+        return new AuditLogEntry(SequentialGuid.NewGuid())
+        {
+            OrganisationId = organisationId,
+            ClaimId = claimId,
+            EventType = eventType,
+            Description = description,
+            OldValue = oldValue,
+            NewValue = newValue,
+            RelatedEntityId = relatedEntityId,
+            RelatedEntityType = relatedEntityType,
+            CorrelationId = correlationId,
+            CreatedAt = createdAt.ToUniversalTime(),
+            CreatedByUserId = createdByUserId,
+        };
+    }
 }

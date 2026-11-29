@@ -1,0 +1,171 @@
+<mat-drawer-container class="container" [hasBackdrop]="true">
+  <mat-drawer position="end" mode="over" [opened]="panelOpen()" (closed)="panelOpen.set(false)" class="drawer">
+    @if (panelOpen()) {
+      <app-add-reserve-panel (closed)="panelOpen.set(false)" (submitted)="panelOpen.set(false)" />
+    }
+  </mat-drawer>
+
+  <mat-drawer-content>
+    @if (store.reserves(); as reserves) {
+      <div class="toolbar">
+        <h2>Reserves</h2>
+        <span class="spacer"></span>
+        @if (store.claim()?.reserveLimitOverride) {
+          <app-badge tone="info" data-testid="override-granted">Aggregate-limit override granted</app-badge>
+        } @else if (permissions.canGrantReserveLimitOverride()) {
+          <button mat-button type="button" [disabled]="store.busy() !== null" (click)="grantOverride()" data-testid="grant-override">
+            <mat-icon>verified_user</mat-icon>
+            Grant limit override
+          </button>
+        }
+        <span [matTooltip]="addBlockedReason() ?? ''">
+          <button mat-flat-button type="button" [disabled]="!!addBlockedReason()" (click)="panelOpen.set(true)" data-testid="add-reserve">
+            <mat-icon>add</mat-icon>
+            Add reserve
+          </button>
+        </span>
+      </div>
+
+      @if (reserves.components.length) {
+        <div class="cards" data-testid="reserve-cards">
+          @for (component of reserves.components; track component.reserveComponentId) {
+            <div class="summary card" [class.pending]="component.pendingAmount !== 0" [attr.data-testid]="'reserve-card-' + component.component">
+              <div class="component-name">{{ component.component | humanize }}</div>
+              <div class="balance">{{ component.currentBalance | currency: 'USD' }}</div>
+              <div class="muted">Current balance</div>
+              @if (component.pendingAmount !== 0) {
+                <div class="pending-amount">{{ component.pendingAmount | currency: 'USD' }} pending approval</div>
+              } @else {
+                <div class="muted">Nothing pending</div>
+              }
+            </div>
+          }
+        </div>
+        <p class="net muted">Net reserves on this claim: {{ reserves.netTotal | currency: 'USD' }}</p>
+      }
+
+      @if (transactions().length) {
+        <div class="table-scroll card history">
+          <table mat-table [dataSource]="transactions()" aria-label="Reserve transaction history">
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef scope="col">Date</th>
+              <td mat-cell *matCellDef="let t">{{ t.submittedAt | date: 'short' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="type">
+              <th mat-header-cell *matHeaderCellDef scope="col">Type</th>
+              <td mat-cell *matCellDef="let t">{{ t.transactionType }}</td>
+            </ng-container>
+            <ng-container matColumnDef="component">
+              <th mat-header-cell *matHeaderCellDef scope="col">Component</th>
+              <td mat-cell *matCellDef="let t">{{ t.component | humanize }}</td>
+            </ng-container>
+            <ng-container matColumnDef="amount">
+              <th mat-header-cell *matHeaderCellDef scope="col" class="numeric">Amount</th>
+              <td mat-cell *matCellDef="let t" class="numeric" [class.amount-increase]="t.amount > 0" [class.amount-decrease]="t.amount < 0">
+                <span class="visually-hidden">{{ t.amount > 0 ? 'Increase' : 'Decrease' }}</span>
+                {{ t.amount > 0 ? '+' : '' }}{{ t.amount | currency: 'USD' }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="approval">
+              <th mat-header-cell *matHeaderCellDef scope="col">Status</th>
+              <td mat-cell *matCellDef="let t">
+                <app-badge [tone]="approvalTone(t.approvalStatus)" [attr.data-testid]="'approval-' + t.reserveTransactionId">{{ t.approvalStatus | humanize }}</app-badge>
+                @if (t.approvalStatus === 'PendingApproval') {
+                  <div class="muted small">Needs {{ approverLabel(t.requiredAuthority) }}</div>
+                }
+                @if (t.rejectionReason) {
+                  <div class="muted small">{{ t.rejectionReason }}</div>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="posting">
+              <th mat-header-cell *matHeaderCellDef scope="col">GL posting</th>
+              <td mat-cell *matCellDef="let t">
+                <app-badge [tone]="postingTone(t.postingStatus)" [attr.data-testid]="'posting-' + t.reserveTransactionId">{{ t.postingStatus }}</app-badge>
+                @if (t.postingStatus === 'Failed') {
+                  <button
+                    mat-button
+                    type="button"
+                    [disabled]="store.busy() !== null"
+                    (click)="retry(t)"
+                    [attr.data-testid]="'retry-' + t.reserveTransactionId"
+                  >
+                    {{ isBusy('retry', t) ? 'Retrying…' : 'Retry' }}
+                  </button>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="submittedBy">
+              <th mat-header-cell *matHeaderCellDef scope="col">Submitted by</th>
+              <td mat-cell *matCellDef="let t">{{ t.submittedByUserId | userName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="approvedBy">
+              <th mat-header-cell *matHeaderCellDef scope="col">Approved by</th>
+              <td mat-cell *matCellDef="let t">
+                @switch (t.approvalStatus) {
+                  @case ('AutoApproved') {
+                    <span class="muted">Automatic</span>
+                  }
+                  @case ('Approved') {
+                    {{ t.approvedByUserId | userName }}
+                  }
+                  @case ('Rejected') {
+                    <span class="muted">Rejected by {{ t.rejectedByUserId | userName }}</span>
+                  }
+                  @default {
+                    <span class="muted">—</span>
+                  }
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef scope="col"><span class="visually-hidden">Actions</span></th>
+              <td mat-cell *matCellDef="let t" class="row-actions">
+                @if (permissions.showDecisionActions(t)) {
+                  <span [matTooltip]="permissions.approvalBlockedReason(t) ?? ''">
+                    <button
+                      mat-flat-button
+                      type="button"
+                      [disabled]="!!permissions.approvalBlockedReason(t) || store.busy() !== null"
+                      (click)="approve(t)"
+                      [attr.data-testid]="'approve-' + t.reserveTransactionId"
+                    >
+                      {{ isBusy('approve', t) ? 'Approving…' : 'Approve' }}
+                    </button>
+                  </span>
+                  <span [matTooltip]="permissions.approvalBlockedReason(t) ?? ''">
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      [disabled]="!!permissions.approvalBlockedReason(t) || store.busy() !== null"
+                      (click)="reject(t)"
+                      [attr.data-testid]="'reject-' + t.reserveTransactionId"
+                    >
+                      Reject
+                    </button>
+                  </span>
+                }
+                @if (permissions.canRetract(t)) {
+                  <button mat-button type="button" [disabled]="store.busy() !== null" (click)="retract(t)" [attr.data-testid]="'retract-' + t.reserveTransactionId">
+                    Retract
+                  </button>
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr
+              mat-row
+              *matRowDef="let t; columns: columns"
+              [class.highlight]="t.reserveTransactionId === highlight()"
+              [attr.data-testid]="'reserve-row-' + t.reserveTransactionId"
+            ></tr>
+          </table>
+        </div>
+      } @else {
+        <app-state-panel state="empty" message="No reserves yet." />
+      }
+    } @else {
+      <app-state-panel state="loading" message="Loading reserves…" />
+    }
+  </mat-drawer-content>
+</mat-drawer-container>

@@ -3,16 +3,17 @@ using ClaimsModule.Domain.Shared;
 
 namespace ClaimsModule.Domain.Reserves;
 
-/// <summary>Idempotency key of the GL posting: Reserve:{ReserveComponentId}:Change:{ChangeSequence} (BR-R-06, Q-45).</summary>
-public sealed record GlIdempotencyKey(string Value);
-
-/// <summary>
-/// One immutable change to a reserve component (§6.6, §9.6 "ReserveHistory"). The monetary facts — delta, sequence,
-/// submitter — never change; only the approval and GL posting workflow fields move (decision Q-46).
-/// </summary>
 public sealed class ReserveTransaction : Entity
 {
+    public const int MaxChangeReasonLength = 500;
+    public const int MaxRejectionReasonLength = 500;
+
     private ReserveTransaction()
+    {
+    }
+
+    private ReserveTransaction(Guid id)
+        : base(id)
     {
     }
 
@@ -26,13 +27,8 @@ public sealed class ReserveTransaction : Entity
 
     public ReserveTransactionType TransactionType { get; private set; }
 
-    /// <summary>The positive amount from the request: Add amount or Adjust target; null for Reverse (decision Q-09).</summary>
-    public Money? RequestedAmount { get; private set; }
-
-    /// <summary>Signed delta applied to the balance once the transaction is effective.</summary>
     public Money Amount { get; private set; }
 
-    /// <summary>Set when the transaction becomes effective (R-02); null while pending.</summary>
     public Money? PreviousBalance { get; private set; }
 
     public Money? NewBalance { get; private set; }
@@ -61,5 +57,68 @@ public sealed class ReserveTransaction : Entity
 
     public Guid SubmittedByUserId { get; private set; }
 
-    public DateTimeOffset SubmittedAt { get; private set; }
+    public bool IsPending => ApprovalStatus == ApprovalStatus.PendingApproval;
+
+    public bool IsEffective => ApprovalStatus is ApprovalStatus.AutoApproved or ApprovalStatus.Approved;
+
+    internal static ReserveTransaction Create(
+        ReserveComponent component,
+        int changeSequence,
+        ReserveTransactionType transactionType,
+        Money delta,
+        string changeReason,
+        Guid submittedByUserId) =>
+        new(SequentialGuid.NewGuid())
+        {
+            ReserveComponentId = component.Id,
+            ClaimId = component.ClaimId,
+            OrganisationId = component.OrganisationId,
+            ChangeSequence = changeSequence,
+            TransactionType = transactionType,
+            Amount = delta,
+            RequiredAuthority = ReserveAuthority.RequiredFor(delta),
+            ApprovalStatus = ApprovalStatus.PendingApproval,
+            ChangeReason = changeReason,
+            PostingStatus = PostingStatus.Pending,
+            IdempotencyKey = GlIdempotencyKey.For(component.Id, changeSequence),
+            SubmittedByUserId = submittedByUserId,
+        };
+
+    internal void MakeEffective(ApprovalStatus status, Money previousBalance, Guid? approvedByUserId, DateTimeOffset now)
+    {
+        ApprovalStatus = status;
+        PreviousBalance = previousBalance;
+        NewBalance = previousBalance + Amount;
+        ApprovedByUserId = approvedByUserId;
+        ApprovedAt = now;
+    }
+
+    internal void Reject(Guid rejectedByUserId, string reason, DateTimeOffset now)
+    {
+        ApprovalStatus = ApprovalStatus.Rejected;
+        RejectedByUserId = rejectedByUserId;
+        RejectedAt = now;
+        RejectionReason = reason;
+        PostingStatus = PostingStatus.Cancelled;
+    }
+
+    internal void Cancel()
+    {
+        ApprovalStatus = ApprovalStatus.Cancelled;
+        PostingStatus = PostingStatus.Cancelled;
+    }
+
+    internal void MarkPosted(string? jobId)
+    {
+        PostingStatus = PostingStatus.Posted;
+        PostingJobId = jobId;
+    }
+
+    internal void MarkPostingFailed(string? jobId)
+    {
+        PostingStatus = PostingStatus.Failed;
+        PostingJobId = jobId;
+    }
+
+    internal void ResetFailedPosting() => PostingStatus = PostingStatus.Pending;
 }

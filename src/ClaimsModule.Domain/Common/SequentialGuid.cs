@@ -2,11 +2,6 @@ using System.Buffers.Binary;
 
 namespace ClaimsModule.Domain.Common;
 
-/// <summary>
-/// Generates GUIDs that sort sequentially in SQL Server (COMB layout), so identities can be assigned in the
-/// domain before persistence without fragmenting clustered indexes (§15.1).
-/// SQL Server compares uniqueidentifier bytes 10–15 first, then 8–9, so the timestamp is written there.
-/// </summary>
 public static class SequentialGuid
 {
     private static long _lastTicks = DateTime.UtcNow.Ticks;

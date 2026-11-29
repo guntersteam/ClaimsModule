@@ -1,25 +1,30 @@
+using ClaimsModule.Domain.Claims;
 using ClaimsModule.Domain.Common;
 
 namespace ClaimsModule.Domain.Policies;
 
-public enum PolicyStatus
-{
-    Active,
-    Expired,
-    Cancelled,
-}
-
-/// <summary>Effective period of a policy; both bounds are inclusive.</summary>
-public sealed record PolicyPeriod(DateOnly EffectiveDate, DateOnly ExpirationDate);
-
-/// <summary>
-/// Policy from the (simulated) Policy Administration context (§5.5, §9.10). Read-only inside the Claims context;
-/// claims reference it by id plus a <see cref="Claims.PolicyReference"/> snapshot.
-/// </summary>
 public sealed class Policy : AggregateRoot
 {
     private Policy()
     {
+    }
+
+    private Policy(
+        Guid id,
+        Guid organisationId,
+        string policyNumber,
+        string clientName,
+        PolicyPeriod period,
+        PolicyStatus status,
+        IReadOnlyList<string> coverageTypes)
+        : base(id)
+    {
+        OrganisationId = organisationId;
+        PolicyNumber = policyNumber;
+        ClientName = clientName;
+        Period = period;
+        Status = status;
+        CoverageTypes = [.. coverageTypes];
     }
 
     public Guid OrganisationId { get; private set; }
@@ -33,9 +38,23 @@ public sealed class Policy : AggregateRoot
     public PolicyStatus Status { get; private set; }
 
     public IReadOnlyList<string> CoverageTypes { get; private set; } = [];
-}
 
-public interface IPolicyRepository
-{
-    Task<Policy?> GetByIdAsync(Guid policyId, CancellationToken cancellationToken = default);
+    public static Policy Register(
+        Guid id,
+        Guid organisationId,
+        string policyNumber,
+        string clientName,
+        PolicyPeriod period,
+        PolicyStatus status,
+        IReadOnlyList<string> coverageTypes)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(policyNumber);
+        ArgumentException.ThrowIfNullOrWhiteSpace(clientName);
+        ArgumentNullException.ThrowIfNull(period);
+        ArgumentNullException.ThrowIfNull(coverageTypes);
+
+        return new Policy(id, organisationId, policyNumber.Trim(), clientName.Trim(), period, status, coverageTypes);
+    }
+
+    public PolicyReference ToReference() => new(Id, PolicyNumber, ClientName);
 }
