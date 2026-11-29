@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using System.Xml.Schema;
+
 using ClaimsModule.Domain.Common;
 
 namespace ClaimsModule.Domain.Claims;
@@ -30,9 +32,9 @@ public sealed partial record ContactDetails
             throw new DomainException("PARTY_EMAIL", "Email", "Email address is not valid.");
         }
 
-        if (normalizedPhone is { Length: > MaxPhoneLength })
+        if (normalizedPhone is not null && (normalizedPhone.Length > MaxPhoneLength || !PhonePattern().IsMatch(normalizedPhone)))
         {
-            throw new DomainException("PARTY_PHONE", "Phone", $"Phone must be at most {MaxPhoneLength} characters.");
+            throw new DomainException("PARTY_PHONE", "Phone", "Phone number is not valid.");
         }
 
         return new ContactDetails(normalizedEmail, normalizedPhone);
@@ -40,4 +42,7 @@ public sealed partial record ContactDetails
 
     [GeneratedRegex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.CultureInvariant)]
     private static partial Regex EmailPattern();
+
+    [GeneratedRegex(@"^\+?(?:[\s\-()]*\d){7,15}[\s\-()]*$", RegexOptions.CultureInvariant)]
+    public static partial Regex PhonePattern();
 }
