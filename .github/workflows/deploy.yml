@@ -1,0 +1,83 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+env:
+  RG: claims-app
+  SQL_SERVER: claims-db-sql-server
+  API_APP: claims-module-api
+  API_PROJECT: ./src/ClaimsModule.API/ClaimsModule.API.csproj
+  EF_PROJECT: ./src/ClaimsModule.Persistence/ClaimsModule.Persistence.csproj
+  WEB_DIR: ./src/ClaimsModule.Web/
+  WEB_OUTPUT: ./src/ClaimsModule.Web/dist/claims-web/browser
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build & publish API
+        run: dotnet publish $API_PROJECT -c Release -o ./publish
+
+      - name: Build EF migrations bundle
+        env:
+          ConnectionStrings__ClaimsDb: "Server=dummy;Database=dummy"
+        run: |
+          dotnet tool install --global dotnet-ef
+          dotnet ef migrations bundle -p $EF_PROJECT -s $API_PROJECT -o ./efbundle -r linux-x64 --self-contained --force
+
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Open SQL firewall for runner
+        run: |
+          IP=$(curl -s https://api.ipify.org)
+          az sql server firewall-rule create -g $RG -s $SQL_SERVER -n gh-runner --start-ip-address $IP --end-ip-address $IP
+
+      - name: Apply EF migrations
+        run: ./efbundle --connection "${{ secrets.SQL_CONNECTION }}"
+
+      - name: Close SQL firewall
+        if: always()
+        run: az sql server firewall-rule delete -g $RG -s $SQL_SERVER -n gh-runner
+
+      - name: Deploy API to App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.API_APP }}
+          package: ./publish
+
+  frontend:
+    needs: backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ env.WEB_DIR }}/package-lock.json
+
+      - name: Build Angular (production)
+        working-directory: ${{ env.WEB_DIR }}
+        run: |
+          npm ci
+          npx ng build --configuration production
+
+      - name: Deploy to Static Web App
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.SWA_TOKEN }}
+          action: upload
+          app_location: ${{ env.WEB_OUTPUT }}
+          skip_app_build: true
