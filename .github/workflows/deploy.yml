@@ -8,7 +8,7 @@ on:
 env:
   RG: claims-app
   SQL_SERVER: claims-db-sql-server
-  API_APP: claims-module-api
+  API_APP: claims-app-backend
   API_PROJECT: ./src/ClaimsModule.API/ClaimsModule.API.csproj
   EF_PROJECT: ./src/ClaimsModule.Persistence/ClaimsModule.Persistence.csproj
   WEB_DIR: ./src/ClaimsModule.Web/
