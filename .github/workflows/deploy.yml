@@ -32,7 +32,7 @@ jobs:
           ConnectionStrings__ClaimsDb: "Server=dummy;Database=dummy"
         run: |
           dotnet tool restore
-          dotnet ef migrations bundle -p $EF_PROJECT -s $API_PROJECT -o ./efbundle -r linux-x64 --self-contained --force
+          dotnet ef migrations bundle -p $EF_PROJECT -s $EF_PROJECT -o ./efbundle -r linux-x64 --self-contained --force
 
       - name: Azure login
         id: login
